@@ -1,0 +1,8 @@
+{
+  "name": "DICS Global",
+  "description": "Digital Instruments & Control Systems (DICS), est. 1996: PLCs, HMIs, AC drives, servo systems, sensors, instrumentation and automation engineering services across India.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
