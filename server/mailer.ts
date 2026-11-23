@@ -103,6 +103,47 @@ function getSmtpConfig() {
   return { host, port, secure, user, pass, from: from || 'no-reply@dicsglobal.com' };
 }
 
+export function isSmtpConfigured(): boolean {
+  try {
+    getSmtpConfig();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export async function verifySmtpConnection(): Promise<{
+  ready: boolean;
+  reason?: string;
+}> {
+  try {
+    const { transporter } = createTransporter();
+    await transporter.verify();
+    return { ready: true };
+  } catch (err) {
+    if (err instanceof EmailConfigError) {
+      return { ready: false, reason: 'SMTP credentials not configured' };
+    }
+    const code =
+      typeof err === 'object' && err !== null && 'code' in err
+        ? String((err as { code?: unknown }).code ?? '')
+        : '';
+    if (code === 'EAUTH') {
+      return {
+        ready: false,
+        reason: 'SMTP authentication failed (check SMTP_USER and App Password)',
+      };
+    }
+    if (code === 'ETIMEDOUT' || code === 'ECONNREFUSED' || code === 'ENOTFOUND') {
+      return {
+        ready: false,
+        reason: `Could not reach SMTP server (${code})`,
+      };
+    }
+    return { ready: false, reason: 'SMTP verification failed' };
+  }
+}
+
 function createTransporter() {
   const cfg = getSmtpConfig();
   const transportOptions: TransportOptions & Record<string, unknown> = {

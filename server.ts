@@ -9,9 +9,11 @@ import { z } from 'zod';
 import {
   EmailConfigError,
   EmailDeliveryError,
+  isSmtpConfigured,
   sanitizeFilename,
   sendCareerApplicationEmail,
   sendEnquiryEmail,
+  verifySmtpConnection,
 } from './server/mailer.ts';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -195,8 +197,28 @@ async function startServer() {
     next(err);
   });
 
-  app.get('/api/health', (_req, res) => {
-    res.json({ ok: true });
+  let smtpCheck: { ready: boolean; reason?: string } | null = null;
+  verifySmtpConnection()
+    .then((result) => {
+      smtpCheck = result;
+      console.log('[mailer] Startup SMTP check:', result);
+    })
+    .catch(() => {
+      smtpCheck = { ready: false, reason: 'SMTP verification failed' };
+    });
+
+  app.get('/api/health', async (_req, res) => {
+    if (!smtpCheck && isSmtpConfigured()) {
+      smtpCheck = await verifySmtpConnection();
+    }
+    res.json({
+      ok: true,
+      smtpConfigured: isSmtpConfigured(),
+      smtpReady: smtpCheck?.ready ?? false,
+      ...(smtpCheck && !smtpCheck.ready && smtpCheck.reason
+        ? { smtpReason: smtpCheck.reason }
+        : {}),
+    });
   });
 
   app.post('/api/enquiry', async (req, res) => {
