@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { z } from 'zod';
-import { CheckCircle2, Loader2 } from 'lucide-react';
+import { CheckCircle2, Loader2, Mail, MessageSquare } from 'lucide-react';
 import { Button } from './ui/Button';
 import { Input, Label, Textarea } from './ui/FormPrimitives';
 import { SITE } from '../data/site';
@@ -25,9 +25,11 @@ const enquirySchema = z.object({
     .min(10, 'Please describe your requirement (at least 10 characters)')
     .max(3000),
   pageUrl: z.string().trim().max(500).optional().default(''),
-  website: z.string().max(0).optional().default(''),
+  website: z.string().max(200).optional().default(''),
   startedAt: z.number(),
 });
+
+type EnquiryPayload = z.infer<typeof enquirySchema>;
 
 const INTEREST_OPTIONS = [
   'PLC / HMI / Factory Automation',
@@ -40,6 +42,88 @@ const INTEREST_OPTIONS = [
   'Service / Repair / Technical Support',
   'Other',
 ];
+
+const ENQUIRY_EMAIL = 'dicsblr@gmail.com';
+
+function buildEnquirySummary(data: EnquiryPayload): string {
+  const lines = [
+    `Full name: ${data.fullName}`,
+    data.company ? `Company: ${data.company}` : '',
+    `Email: ${data.email}`,
+    `Phone: ${data.phone}`,
+    data.interest ? `Requirement: ${data.interest}` : '',
+    data.productName ? `Product: ${data.productName}` : '',
+    '',
+    'Details:',
+    data.message,
+  ].filter((line, idx, arr) => line !== '' || (idx > 0 && arr[idx - 1] !== ''));
+  return lines.join('\n');
+}
+
+function buildEnquiryMailto(data: EnquiryPayload): string {
+  const subjectPrefix =
+    data.kind === 'general' ? 'Enquiry' : 'Quote Request';
+  const subject = data.productName
+    ? `${subjectPrefix} — ${data.productName}`
+    : data.interest
+    ? `${subjectPrefix} — ${data.interest}`
+    : `${subjectPrefix} — ${data.fullName}`;
+  return `mailto:${ENQUIRY_EMAIL}?subject=${encodeURIComponent(
+    subject
+  )}&body=${encodeURIComponent(buildEnquirySummary(data))}`;
+}
+
+function buildEnquiryWhatsApp(data: EnquiryPayload): string {
+  const text = `Hi DICS Global, here is my enquiry:\n\n${buildEnquirySummary(
+    data
+  )}`;
+  return `https://wa.me/${SITE.whatsappNumber}?text=${encodeURIComponent(text)}`;
+}
+
+async function postEnquiryWithRetry(payload: EnquiryPayload) {
+  let lastResponse: Response | null = null;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const res = await fetch('/api/enquiry', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      lastResponse = res;
+      if (res.status >= 502 && res.status <= 504 && attempt === 0) {
+        await new Promise((r) => setTimeout(r, 600));
+        continue;
+      }
+      const raw = await res.text();
+      let json: {
+        ok?: boolean;
+        emailed?: boolean;
+        id?: string;
+        error?: string;
+      } | null = null;
+      if (raw) {
+        try {
+          json = JSON.parse(raw) as {
+            ok?: boolean;
+            emailed?: boolean;
+            id?: string;
+            error?: string;
+          };
+        } catch {
+          json = null;
+        }
+      }
+      return { res, json };
+    } catch {
+      if (attempt === 0) {
+        await new Promise((r) => setTimeout(r, 600));
+        continue;
+      }
+      throw new Error('Network error');
+    }
+  }
+  return { res: lastResponse, json: null };
+}
 
 export function EnquiryForm({
   kind = 'general',
@@ -54,8 +138,13 @@ export function EnquiryForm({
 }) {
   const startedAtRef = React.useRef(Date.now());
   const [errors, setErrors] = React.useState<Record<string, string>>({});
-  const [status, setStatus] = React.useState<'idle' | 'sending' | 'done' | 'error'>('idle');
+  const [status, setStatus] = React.useState<
+    'idle' | 'sending' | 'done' | 'error'
+  >('idle');
   const [serverError, setServerError] = React.useState('');
+  const [referenceId, setReferenceId] = React.useState('');
+  const [lastSubmitted, setLastSubmitted] =
+    React.useState<EnquiryPayload | null>(null);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -88,27 +177,26 @@ export function EnquiryForm({
 
     setErrors({});
     setServerError('');
+    setLastSubmitted(parsed.data);
     setStatus('sending');
 
     try {
-      const res = await fetch('/api/enquiry', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(parsed.data),
-      });
-      const json = (await res.json()) as { ok?: boolean; error?: string };
-      if (res.ok && json.ok) {
+      const { res, json } = await postEnquiryWithRetry(parsed.data);
+      if (res && res.ok && json?.ok && json?.emailed === true) {
+        setReferenceId(json.id ?? '');
         setStatus('done');
+      } else if (json?.error) {
+        setServerError(json.error);
+        setStatus('error');
       } else {
         setServerError(
-          json.error ??
-            "We couldn't send your enquiry right now. Please call or email us instead."
+          `We couldn't deliver your enquiry automatically right now. Please try again, or send your details directly to ${ENQUIRY_EMAIL}.`
         );
         setStatus('error');
       }
     } catch {
       setServerError(
-        "We couldn't send your enquiry right now. Please call or email us instead."
+        `We couldn't deliver your enquiry automatically right now. Please try again, or send your details directly to ${ENQUIRY_EMAIL}.`
       );
       setStatus('error');
     }
@@ -120,10 +208,18 @@ export function EnquiryForm({
         role="status"
         className="rounded-lg border border-success/30 bg-card p-8 text-center shadow-card"
       >
-        <CheckCircle2 className="mx-auto h-10 w-10 text-success" aria-hidden="true" />
+        <CheckCircle2
+          className="mx-auto h-10 w-10 text-success"
+          aria-hidden="true"
+        />
         <h3 className="mt-4 text-xl font-semibold">
           Thank you — your enquiry has been received
         </h3>
+        {referenceId && (
+          <p className="mt-1 font-mono text-xs text-muted-foreground">
+            Reference: {referenceId}
+          </p>
+        )}
         <p className="mt-2 text-sm text-muted-foreground">
           Our team will contact you. For urgent requirements call{' '}
           <a
@@ -241,18 +337,43 @@ export function EnquiryForm({
         {errorText('message')}
       </div>
 
-      <div aria-hidden="true" className="absolute -left-[9999px] h-0 w-0 overflow-hidden">
-        <label htmlFor="website">Website</label>
-        <input id="website" name="website" tabIndex={-1} autoComplete="off" />
+      <div hidden aria-hidden="true">
+        <label htmlFor="hp-website">Website</label>
+        <input
+          id="hp-website"
+          name="website"
+          tabIndex={-1}
+          autoComplete="new-password"
+        />
       </div>
 
       {status === 'error' && (
-        <p
+        <div
           role="alert"
           className="rounded-md border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive"
         >
-          {serverError}
-        </p>
+          <p>{serverError}</p>
+          {lastSubmitted && (
+            <div className="mt-3 flex flex-wrap gap-2">
+              <Button asChild size="sm" variant="outline">
+                <a href={buildEnquiryMailto(lastSubmitted)}>
+                  <Mail className="h-4 w-4" aria-hidden="true" />
+                  Email {ENQUIRY_EMAIL}
+                </a>
+              </Button>
+              <Button asChild size="sm" variant="outline">
+                <a
+                  href={buildEnquiryWhatsApp(lastSubmitted)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <MessageSquare className="h-4 w-4" aria-hidden="true" />
+                  Send via WhatsApp
+                </a>
+              </Button>
+            </div>
+          )}
+        </div>
       )}
 
       <div className="flex flex-wrap items-center gap-4">

@@ -14,6 +14,7 @@ import {
   MonitorSmartphone,
   Paperclip,
   Wrench,
+  X,
 } from 'lucide-react';
 import { Breadcrumbs, SectionHeader } from '../components/Blocks';
 import { Button } from '../components/ui/Button';
@@ -170,20 +171,96 @@ function JobCard({
   );
 }
 
+const MAX_ATTACHMENTS = 3;
+const MAX_FILE_BYTES = 5 * 1024 * 1024;
+const ALLOWED_ATTACHMENT_EXTS = new Set([
+  '.pdf',
+  '.doc',
+  '.docx',
+  '.txt',
+  '.rtf',
+  '.jpg',
+  '.jpeg',
+  '.png',
+]);
+
+function formatFileSize(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
 function CareersForm({ position }: { position: string }) {
   const [consent, setConsent] = React.useState(false);
   const [errors, setErrors] = React.useState<Record<string, string>>({});
   const [mailtoHref, setMailtoHref] = React.useState('');
+  const [attachments, setAttachments] = React.useState<File[]>([]);
+  const [referenceId, setReferenceId] = React.useState('');
+  const fileInputRef = React.useRef<HTMLInputElement>(null);
   const startedAtRef = React.useRef(Date.now());
   const [status, setStatus] = React.useState<'idle' | 'sending' | 'done'>(
     'idle'
   );
   const [serverError, setServerError] = React.useState('');
-  const [emailed, setEmailed] = React.useState(false);
+
+  function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
+    const picked = Array.from(e.target.files ?? []);
+    if (picked.length === 0) return;
+
+    const merged = [...attachments, ...picked];
+    if (merged.length > MAX_ATTACHMENTS) {
+      setErrors((prev) => ({
+        ...prev,
+        resume: `You can attach up to ${MAX_ATTACHMENTS} files.`,
+      }));
+      if (fileInputRef.current) fileInputRef.current.value = '';
+      return;
+    }
+
+    for (const file of picked) {
+      const dotIdx = file.name.lastIndexOf('.');
+      const ext = dotIdx >= 0 ? file.name.slice(dotIdx).toLowerCase() : '';
+      if (!ALLOWED_ATTACHMENT_EXTS.has(ext)) {
+        setErrors((prev) => ({
+          ...prev,
+          resume:
+            'Unsupported file type. Please attach PDF, DOC, DOCX, TXT, RTF, JPG, or PNG files.',
+        }));
+        if (fileInputRef.current) fileInputRef.current.value = '';
+        return;
+      }
+      if (file.size > MAX_FILE_BYTES) {
+        setErrors((prev) => ({
+          ...prev,
+          resume: `"${file.name}" exceeds the 5 MB limit.`,
+        }));
+        if (fileInputRef.current) fileInputRef.current.value = '';
+        return;
+      }
+    }
+
+    setErrors((prev) => {
+      const next = { ...prev };
+      delete next.resume;
+      return next;
+    });
+    setAttachments(merged);
+    if (fileInputRef.current) fileInputRef.current.value = '';
+  }
+
+  function removeAttachment(idx: number) {
+    setAttachments((prev) => prev.filter((_, i) => i !== idx));
+    setErrors((prev) => {
+      const next = { ...prev };
+      delete next.resume;
+      return next;
+    });
+  }
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const raw = Object.fromEntries(new FormData(e.currentTarget));
+    const formData = new FormData(e.currentTarget);
+    const raw = Object.fromEntries(formData);
     const parsed = careerSchema.safeParse({
       ...raw,
       consent,
@@ -202,37 +279,71 @@ function CareersForm({ position }: { position: string }) {
 
     setErrors({});
     setServerError('');
+    setMailtoHref(buildMailtoHref(SITE.hrEmail, parsed.data));
     setStatus('sending');
 
+    const submitBody = new FormData();
+    submitBody.set('fullName', parsed.data.fullName);
+    submitBody.set('email', parsed.data.email);
+    submitBody.set('phone', parsed.data.phone);
+    submitBody.set('position', parsed.data.position);
+    submitBody.set('experience', String(parsed.data.experience));
+    submitBody.set('skills', parsed.data.skills);
+    submitBody.set('message', parsed.data.message);
+    submitBody.set('consent', 'true');
+    submitBody.set('website', String(raw.website ?? ''));
+    submitBody.set('startedAt', String(startedAtRef.current));
+    for (const file of attachments) {
+      submitBody.append('resume', file, file.name);
+    }
+
     try {
-      const res = await fetch('/api/careers/apply', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          ...parsed.data,
-          website: String(raw.website ?? ''),
-          startedAt: startedAtRef.current,
-        }),
-      });
-      const json = (await res.json()) as {
+      let res: Response | null = null;
+      let json: {
         ok?: boolean;
         emailed?: boolean;
+        id?: string;
         error?: string;
-      };
-      if (!res.ok || !json.ok) {
+      } | null = null;
+
+      for (let attempt = 0; attempt < 2; attempt++) {
+        res = await fetch('/api/careers/apply', {
+          method: 'POST',
+          body: submitBody,
+        });
+        if (res.status >= 502 && res.status <= 504 && attempt === 0) {
+          await new Promise((r) => setTimeout(r, 600));
+          continue;
+        }
+        const text = await res.text();
+        if (text) {
+          try {
+            json = JSON.parse(text) as {
+              ok?: boolean;
+              emailed?: boolean;
+              id?: string;
+              error?: string;
+            };
+          } catch {
+            json = null;
+          }
+        }
+        break;
+      }
+
+      if (!res || !res.ok || !json?.ok || json?.emailed !== true) {
         setServerError(
-          json.error ??
-            "We couldn't save your application. Please try again or email us directly."
+          json?.error ??
+            `We couldn't deliver your application email automatically right now. Please try again, or send your details and résumé directly to ${SITE.hrEmail}.`
         );
         setStatus('idle');
         return;
       }
-      setEmailed(Boolean(json.emailed));
-      setMailtoHref(buildMailtoHref(SITE.hrEmail, parsed.data));
+      setReferenceId(json.id ?? '');
       setStatus('done');
     } catch {
       setServerError(
-        "We couldn't save your application. Please try again or email us directly."
+        `We couldn't deliver your application email automatically right now. Please try again, or send your details and résumé directly to ${SITE.hrEmail}.`
       );
       setStatus('idle');
     }
@@ -286,20 +397,22 @@ function CareersForm({ position }: { position: string }) {
       <div role="status" className="mt-8 border-l-2 border-success bg-tech p-6">
         <CheckCircle2 className="h-7 w-7 text-success" aria-hidden="true" />
         <h3 className="mt-4 text-xl">
-          Your application details have been received
+          Your application has been sent
         </h3>
+        {referenceId && (
+          <p className="mt-1 font-mono text-xs text-muted-foreground">
+            Reference: {referenceId}
+          </p>
+        )}
         <p className="mt-3 text-sm text-muted-foreground">
-          {emailed
-            ? 'Your details are saved and our HR team has been notified.'
-            : 'Your details are saved.'}{' '}
-          To send your résumé, open the email below, attach your résumé and send
-          it to {SITE.hrEmail}.
+          Your candidate details
+          {attachments.length > 0
+            ? ` and ${attachments.length} attached file${
+                attachments.length > 1 ? 's' : ''
+              }`
+            : ''}{' '}
+          have been delivered to our HR team at {SITE.hrEmail}.
         </p>
-        <Button asChild className="mt-5">
-          <a href={mailtoHref}>
-            <Mail aria-hidden="true" /> Email details and résumé
-          </a>
-        </Button>
       </div>
     );
   }
@@ -308,7 +421,6 @@ function CareersForm({ position }: { position: string }) {
     <form
       noValidate
       onSubmit={handleSubmit}
-      onChange={() => setMailtoHref('')}
       className="mt-8"
       aria-label="Careers application"
     >
@@ -399,14 +511,60 @@ function CareersForm({ position }: { position: string }) {
         </div>
       </div>
 
-      <p className="mt-6 flex items-start gap-2 text-sm text-muted-foreground">
-        <Paperclip
-          className="mt-0.5 h-4 w-4 shrink-0 text-primary"
-          aria-hidden="true"
-        />
-        Attach your résumé in your email before sending. No files are uploaded
-        to this website.
-      </p>
+      <div className="mt-6">
+        <Label htmlFor="resume">
+          Résumé / attachments{' '}
+          <span className="font-normal text-muted-foreground">
+            (PDF, DOC, DOCX, TXT, RTF, JPG, PNG · up to 3 files, max 5 MB each)
+          </span>
+        </Label>
+        <div className="mt-2 flex flex-wrap items-center gap-3">
+          <Input
+            ref={fileInputRef}
+            id="resume"
+            name="resume"
+            type="file"
+            multiple
+            accept=".pdf,.doc,.docx,.txt,.rtf,.jpg,.jpeg,.png"
+            onChange={handleFileChange}
+            aria-invalid={Boolean(errors.resume)}
+            aria-describedby={errors.resume ? 'resume-error' : undefined}
+            className="h-auto cursor-pointer py-2 file:mr-3 file:rounded-md file:border-0 file:bg-primary/10 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-primary hover:file:bg-primary/20"
+          />
+        </div>
+        {attachments.length > 0 && (
+          <ul className="mt-3 space-y-2">
+            {attachments.map((file, idx) => (
+              <li
+                key={`${file.name}-${file.size}-${idx}`}
+                className="flex items-center justify-between gap-3 rounded-md border border-border bg-tech px-3 py-2 text-sm"
+              >
+                <span className="flex min-w-0 items-center gap-2">
+                  <Paperclip
+                    className="h-4 w-4 shrink-0 text-primary"
+                    aria-hidden="true"
+                  />
+                  <span className="truncate font-medium text-navy">
+                    {file.name}
+                  </span>
+                  <span className="shrink-0 text-xs text-muted-foreground">
+                    ({formatFileSize(file.size)})
+                  </span>
+                </span>
+                <button
+                  type="button"
+                  onClick={() => removeAttachment(idx)}
+                  aria-label={`Remove ${file.name}`}
+                  className="rounded p-1 text-muted-foreground hover:bg-card hover:text-destructive"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        {fieldError('resume')}
+      </div>
 
       <div className="mt-6 flex items-start gap-3">
         <Checkbox
@@ -429,13 +587,24 @@ function CareersForm({ position }: { position: string }) {
       {fieldError('consent')}
 
       <div hidden aria-hidden="true">
-        <input name="website" tabIndex={-1} autoComplete="off" />
+        <input name="website" tabIndex={-1} autoComplete="new-password" />
       </div>
 
       {serverError && (
-        <p role="alert" className="mt-5 text-sm text-destructive">
-          {serverError}
-        </p>
+        <div
+          role="alert"
+          className="mt-5 rounded-md border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive"
+        >
+          <p>{serverError}</p>
+          {mailtoHref && (
+            <Button asChild size="sm" variant="outline" className="mt-3">
+              <a href={mailtoHref}>
+                <Mail className="h-4 w-4" aria-hidden="true" /> Email details
+                and résumé
+              </a>
+            </Button>
+          )}
+        </div>
       )}
 
       <Button

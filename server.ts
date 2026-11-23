@@ -1,30 +1,140 @@
-import express from 'express';
+import 'dotenv/config';
+import express, { type NextFunction, type Request, type Response } from 'express';
 import fs from 'fs';
+import multer from 'multer';
+import os from 'os';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { z } from 'zod';
+import {
+  EmailConfigError,
+  EmailDeliveryError,
+  sanitizeFilename,
+  sendCareerApplicationEmail,
+  sendEnquiryEmail,
+} from './server/mailer.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-const DATA_DIR = path.resolve(__dirname, 'data');
-const ENQUIRIES_FILE = path.join(DATA_DIR, 'enquiries.json');
-const APPLICATIONS_FILE = path.join(DATA_DIR, 'applications.json');
+const DATA_DIRS = [
+  path.resolve(__dirname, 'data'),
+  path.join(os.tmpdir(), 'dics-data'),
+];
+const memoryEnquiries: Record<string, unknown>[] = [];
+const memoryApplications: Record<string, unknown>[] = [];
 
-function ensureDataFile(filePath: string) {
-  if (!fs.existsSync(DATA_DIR)) {
-    fs.mkdirSync(DATA_DIR, { recursive: true });
+function appendRecord(
+  fileName: string,
+  record: Record<string, unknown>,
+  memoryStore: Record<string, unknown>[]
+): 'disk' | 'memory' {
+  for (const rawDir of DATA_DIRS) {
+    try {
+      const dir = path.resolve(rawDir);
+      const targetFile = path.resolve(dir, fileName);
+      if (!targetFile.startsWith(dir + path.sep)) {
+        continue;
+      }
+      if (!fs.existsSync(dir)) {
+        fs.mkdirSync(dir, { recursive: true });
+      }
+      let existing: Record<string, unknown>[] = [];
+      if (fs.existsSync(targetFile)) {
+        const raw = fs.readFileSync(targetFile, 'utf8').trim();
+        if (raw) {
+          try {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) {
+              existing = parsed as Record<string, unknown>[];
+            }
+          } catch {
+            existing = [];
+          }
+        }
+      }
+      existing.push(record);
+      fs.writeFileSync(targetFile, JSON.stringify(existing, null, 2), 'utf8');
+      return 'disk';
+    } catch {
+      // Try next writable location
+    }
   }
-  if (!fs.existsSync(filePath)) {
-    fs.writeFileSync(filePath, '[]', 'utf8');
+  memoryStore.push(record);
+  if (memoryStore.length > 500) {
+    memoryStore.shift();
   }
+  return 'memory';
 }
 
-function appendRecord(filePath: string, record: Record<string, unknown>) {
-  ensureDataFile(filePath);
-  const existing = JSON.parse(fs.readFileSync(filePath, 'utf8')) as Record<string, unknown>[];
-  existing.push(record);
-  fs.writeFileSync(filePath, JSON.stringify(existing, null, 2), 'utf8');
+const ALLOWED_RESUME_EXTS = new Set([
+  '.pdf',
+  '.doc',
+  '.docx',
+  '.txt',
+  '.rtf',
+  '.jpg',
+  '.jpeg',
+  '.png',
+]);
+
+const ALLOWED_RESUME_MIMES = new Set([
+  'application/pdf',
+  'application/msword',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  'text/plain',
+  'application/rtf',
+  'text/rtf',
+  'image/jpeg',
+  'image/png',
+  'application/octet-stream',
+]);
+
+const careerUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: {
+    fileSize: 5 * 1024 * 1024,
+    files: 3,
+  },
+  fileFilter: (_req, file, cb) => {
+    const ext = path.extname(file.originalname || '').toLowerCase();
+    const mime = (file.mimetype || '').toLowerCase();
+    if (!ALLOWED_RESUME_EXTS.has(ext) || !ALLOWED_RESUME_MIMES.has(mime)) {
+      cb(
+        new Error(
+          'Unsupported file type. Please attach PDF, DOC, DOCX, TXT, RTF, JPG, or PNG files.'
+        )
+      );
+      return;
+    }
+    cb(null, true);
+  },
+});
+
+function parseCareerMultipart(req: Request, res: Response, next: NextFunction) {
+  if (!req.is('multipart/form-data')) {
+    next();
+    return;
+  }
+  careerUpload.array('resume', 3)(req, res, (err: unknown) => {
+    if (err) {
+      if (err instanceof multer.MulterError) {
+        const message =
+          err.code === 'LIMIT_FILE_SIZE'
+            ? 'Each attachment must be 5 MB or smaller.'
+            : err.code === 'LIMIT_FILE_COUNT'
+            ? 'You can attach up to 3 files.'
+            : 'Invalid file upload.';
+        res.status(400).json({ ok: false, emailed: false, error: message });
+        return;
+      }
+      const message =
+        err instanceof Error ? err.message : 'Unsupported attachment.';
+      res.status(400).json({ ok: false, emailed: false, error: message });
+      return;
+    }
+    next();
+  });
 }
 
 const enquirySchema = z.object({
@@ -41,9 +151,13 @@ const enquirySchema = z.object({
   interest: z.string().trim().max(160).optional().default(''),
   productSlug: z.string().trim().max(300).optional().default(''),
   productName: z.string().trim().max(300).optional().default(''),
-  message: z.string().trim().min(10, 'Please describe your requirement (at least 10 characters)').max(3000),
+  message: z
+    .string()
+    .trim()
+    .min(10, 'Please describe your requirement (at least 10 characters)')
+    .max(3000),
   pageUrl: z.string().trim().max(500).optional().default(''),
-  website: z.string().max(0).optional().default(''),
+  website: z.string().max(200).optional().default(''),
   startedAt: z.number().optional(),
 });
 
@@ -57,11 +171,14 @@ const careerSchema = z.object({
     .max(30)
     .regex(/^[+0-9()\-\s]+$/, 'Use digits, spaces, +, parentheses or - only.'),
   position: z.string().trim().min(2, 'Choose or enter a position.').max(200),
-  experience: z.number().min(0, 'Experience cannot be negative.').max(60, 'Enter experience between 0 and 60 years.'),
+  experience: z
+    .number()
+    .min(0, 'Experience cannot be negative.')
+    .max(60, 'Enter experience between 0 and 60 years.'),
   skills: z.string().trim().min(2, 'Enter your relevant skills.').max(1000),
   message: z.string().trim().max(2000).optional().default(''),
   consent: z.literal(true),
-  website: z.string().max(0).optional().default(''),
+  website: z.string().max(200).optional().default(''),
   startedAt: z.number().optional(),
 });
 
@@ -70,13 +187,26 @@ async function startServer() {
   const port = Number(process.env.PORT) || 3000;
 
   app.use(express.json({ limit: '1mb' }));
+  app.use((err: unknown, _req: Request, res: Response, next: NextFunction) => {
+    if (err instanceof SyntaxError && 'body' in err) {
+      res.status(400).json({ ok: false, error: 'Invalid request payload.' });
+      return;
+    }
+    next(err);
+  });
 
-  app.post('/api/enquiry', (req, res) => {
+  app.get('/api/health', (_req, res) => {
+    res.json({ ok: true });
+  });
+
+  app.post('/api/enquiry', async (req, res) => {
     const parsed = enquirySchema.safeParse(req.body);
     if (!parsed.success) {
       res.status(400).json({
         ok: false,
-        error: parsed.error.issues[0]?.message ?? 'Please check the form fields and try again.',
+        error:
+          parsed.error.issues[0]?.message ??
+          'Please check the form fields and try again.',
       });
       return;
     }
@@ -103,22 +233,57 @@ async function startServer() {
     };
 
     try {
-      appendRecord(ENQUIRIES_FILE, record);
-      res.json({ ok: true, id: record.id });
-    } catch {
+      await sendEnquiryEmail(record);
+    } catch (err) {
+      if (err instanceof EmailConfigError || err instanceof EmailDeliveryError) {
+        res.status(500).json({ ok: false, emailed: false, error: err.message });
+        return;
+      }
       res.status(500).json({
         ok: false,
-        error: "We couldn't save your enquiry right now. Please call or email us instead.",
+        emailed: false,
+        error:
+          'Unable to deliver your enquiry email right now. Please try again or contact us directly.',
       });
+      return;
     }
+
+    appendRecord('enquiries.json', record, memoryEnquiries);
+    res.json({ ok: true, emailed: true, id: record.id });
   });
 
-  app.post('/api/careers/apply', (req, res) => {
-    const parsed = careerSchema.safeParse(req.body);
+  app.post('/api/careers/apply', parseCareerMultipart, async (req, res) => {
+    const rawBody = (req.body ?? {}) as Record<string, unknown>;
+    const normalizedExperience =
+      rawBody.experience === '' || rawBody.experience === undefined
+        ? -1
+        : Number(rawBody.experience);
+    const normalizedConsent =
+      rawBody.consent === true || rawBody.consent === 'true';
+    const normalizedStartedAt =
+      rawBody.startedAt !== undefined && rawBody.startedAt !== ''
+        ? Number(rawBody.startedAt)
+        : undefined;
+
+    const parsed = careerSchema.safeParse({
+      ...rawBody,
+      experience: Number.isFinite(normalizedExperience)
+        ? normalizedExperience
+        : -1,
+      consent: normalizedConsent,
+      startedAt:
+        normalizedStartedAt !== undefined && Number.isFinite(normalizedStartedAt)
+          ? normalizedStartedAt
+          : undefined,
+    });
+
     if (!parsed.success) {
       res.status(400).json({
         ok: false,
-        error: parsed.error.issues[0]?.message ?? 'Please check your application details.',
+        emailed: false,
+        error:
+          parsed.error.issues[0]?.message ??
+          'Please check your application details.',
       });
       return;
     }
@@ -128,6 +293,14 @@ async function startServer() {
       res.json({ ok: true, emailed: false });
       return;
     }
+
+    const uploadedFiles =
+      (req.files as Express.Multer.File[] | undefined) ?? [];
+    const attachments = uploadedFiles.map((file) => ({
+      filename: sanitizeFilename(file.originalname),
+      content: file.buffer,
+      contentType: file.mimetype || 'application/octet-stream',
+    }));
 
     const record = {
       id: `APP-${Date.now()}`,
@@ -139,17 +312,30 @@ async function startServer() {
       experience: data.experience,
       skills: data.skills,
       message: data.message,
+      attachmentNames: attachments.map((a) => a.filename),
     };
 
     try {
-      appendRecord(APPLICATIONS_FILE, record);
-      res.json({ ok: true, emailed: false, id: record.id });
-    } catch {
+      await sendCareerApplicationEmail({
+        ...record,
+        attachments,
+      });
+    } catch (err) {
+      if (err instanceof EmailConfigError || err instanceof EmailDeliveryError) {
+        res.status(500).json({ ok: false, emailed: false, error: err.message });
+        return;
+      }
       res.status(500).json({
         ok: false,
-        error: "We couldn't save your application. Please try again or email us directly.",
+        emailed: false,
+        error:
+          'Unable to deliver your career application email right now. Please try again or email hr@dicsglobal.com directly.',
       });
+      return;
     }
+
+    appendRecord('applications.json', record, memoryApplications);
+    res.json({ ok: true, emailed: true, id: record.id });
   });
 
   if (process.env.NODE_ENV !== 'production') {
