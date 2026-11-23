@@ -101,36 +101,77 @@ function LegacyServiceRedirect() {
   return <Navigate to={`/services/${slug}`} replace />;
 }
 
+class RouteErrorBoundary extends React.Component<
+  { children: React.ReactNode },
+  { hasError: boolean }
+> {
+  constructor(props: { children: React.ReactNode }) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError(): { hasError: boolean } {
+    return { hasError: true };
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <section className="container-site py-20 text-center">
+          <h1 className="text-2xl font-bold text-navy">Something went wrong</h1>
+          <p className="mt-3 text-sm text-muted-foreground">
+            Please reload the page or contact our team directly at{' '}
+            <a href="mailto:dicsblr@gmail.com" className="text-primary underline">
+              dicsblr@gmail.com
+            </a>
+            .
+          </p>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="mt-6 inline-flex items-center justify-center rounded-md bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary/90"
+          >
+            Reload page
+          </button>
+        </section>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 export default function App() {
   return (
     <BrowserRouter>
       <TitleManager />
       <Layout>
-        <Routes>
-          <Route path="/" element={<HomePage />} />
-          <Route path="/about-us" element={<AboutPage />} />
-          <Route path="/products" element={<ProductsPage />} />
-          <Route path="/product-category/*" element={<ProductCategoryPage />} />
-          <Route path="/product/:slug" element={<ProductDetailPage />} />
-          <Route path="/elevators" element={<ElevatorsPage />} />
-          <Route path="/services" element={<ServicesIndexPage />} />
-          <Route path="/services/:slug" element={<ServiceDetailPage />} />
-          <Route path="/our-brands" element={<OurBrandsIndexPage />} />
-          <Route path="/our-brands/:slug" element={<BrandDetailPage />} />
-          <Route path="/industries" element={<IndustriesPage />} />
-          <Route path="/events" element={<EventsPage />} />
-          <Route path="/events/:slug" element={<EventDetailPage />} />
-          <Route path="/careers" element={<CareersPage />} />
-          <Route path="/contact-us" element={<ContactPage />} />
-          <Route path="/request-a-quote" element={<RequestQuotePage />} />
-          <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
+        <RouteErrorBoundary>
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/about-us" element={<AboutPage />} />
+            <Route path="/products" element={<ProductsPage />} />
+            <Route path="/product-category/*" element={<ProductCategoryPage />} />
+            <Route path="/product/:slug" element={<ProductDetailPage />} />
+            <Route path="/elevators" element={<ElevatorsPage />} />
+            <Route path="/services" element={<ServicesIndexPage />} />
+            <Route path="/services/:slug" element={<ServiceDetailPage />} />
+            <Route path="/our-brands" element={<OurBrandsIndexPage />} />
+            <Route path="/our-brands/:slug" element={<BrandDetailPage />} />
+            <Route path="/industries" element={<IndustriesPage />} />
+            <Route path="/events" element={<EventsPage />} />
+            <Route path="/events/:slug" element={<EventDetailPage />} />
+            <Route path="/careers" element={<CareersPage />} />
+            <Route path="/contact-us" element={<ContactPage />} />
+            <Route path="/request-a-quote" element={<RequestQuotePage />} />
+            <Route path="/privacy-policy" element={<PrivacyPolicyPage />} />
 
-          <Route path="/shop" element={<Navigate to="/products" replace />} />
-          <Route path="/our-brand" element={<Navigate to="/our-brands" replace />} />
-          <Route path="/service/:slug" element={<LegacyServiceRedirect />} />
+            <Route path="/shop" element={<Navigate to="/products" replace />} />
+            <Route path="/our-brand" element={<Navigate to="/our-brands" replace />} />
+            <Route path="/service/:slug" element={<LegacyServiceRedirect />} />
 
-          <Route path="*" element={<NotFoundPage />} />
-        </Routes>
+            <Route path="*" element={<NotFoundPage />} />
+          </Routes>
+        </RouteErrorBoundary>
       </Layout>
     </BrowserRouter>
   );

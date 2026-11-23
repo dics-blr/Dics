@@ -359,6 +359,14 @@ function CareersForm({ position }: { position: string }) {
         }
       }
 
+      if (res && res.status === 413) {
+        setServerError(
+          `Your attached files exceed the 4 MB upload limit. Please attach a smaller PDF or send your résumé directly to ${SITE.hrEmail}.`
+        );
+        setStatus('idle');
+        return;
+      }
+
       if (!res || !res.ok || !json?.ok || json?.emailed !== true) {
         setServerError(
           json?.error ??
