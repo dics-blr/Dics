@@ -76,6 +76,58 @@ export function getCareersRecipient(): string {
   return (process.env.CAREERS_RECIPIENT_EMAIL || 'hr@dicsglobal.com').trim();
 }
 
+function parseSenderIdentity(rawFrom: string): {
+  name?: string;
+  email: string;
+} {
+  const trimmed = stripHeaderControls(rawFrom);
+  const angleMatch = trimmed.match(/^(.*)<([^<>@\s]+@[^<>@\s]+)>$/);
+  if (angleMatch) {
+    const name = angleMatch[1].trim().replace(/^["']|["']$/g, '');
+    const email = angleMatch[2].trim();
+    return name ? { name, email } : { email };
+  }
+  const spaceMatch = trimmed.match(/^(.*?)\s+([^\s<>@]+@[^\s<>@]+)$/);
+  if (spaceMatch) {
+    const name = spaceMatch[1].trim().replace(/^["']|["']$/g, '');
+    const email = spaceMatch[2].trim();
+    return name ? { name, email } : { email };
+  }
+  return { email: trimmed };
+}
+
+function formatSenderAddress(rawFrom: string): string {
+  const parsed = parseSenderIdentity(rawFrom);
+  return parsed.name ? `${parsed.name} <${parsed.email}>` : parsed.email;
+}
+
+function getBrevoConfig() {
+  const apiKey = process.env.BREVO_API_KEY?.trim() ?? '';
+  if (!apiKey) {
+    return null;
+  }
+  const rawUser = process.env.SMTP_USER?.trim() ?? '';
+  const fallbackUserEmail =
+    rawUser.includes('@') && !rawUser.endsWith('@smtp-brevo.com')
+      ? rawUser
+      : '';
+  const rawFrom =
+    process.env.BREVO_SENDER_EMAIL?.trim() ||
+    process.env.SMTP_FROM?.trim() ||
+    fallbackUserEmail;
+
+  if (!rawFrom || !rawFrom.includes('@')) {
+    throw new EmailConfigError(
+      'Brevo sender email is missing. Set SMTP_FROM (or BREVO_SENDER_EMAIL) to your verified Brevo sender email address.'
+    );
+  }
+
+  return {
+    apiKey,
+    sender: parseSenderIdentity(rawFrom),
+  };
+}
+
 function getSmtpConfig() {
   const user = process.env.SMTP_USER?.trim() ?? '';
   const pass = process.env.SMTP_PASS?.trim() ?? '';
@@ -91,19 +143,25 @@ function getSmtpConfig() {
       : portEnv === 465 || (!portEnv && host === 'smtp.gmail.com');
 
   const port = portEnv > 0 ? portEnv : secure ? 465 : 587;
-  const from = process.env.SMTP_FROM?.trim() || user;
+  const rawFrom = process.env.SMTP_FROM?.trim() || user;
+  const from = rawFrom ? formatSenderAddress(rawFrom) : 'no-reply@dicsglobal.com';
   const isLocalHost = host === '127.0.0.1' || host === 'localhost';
 
   if (!host || (!isLocalHost && (!user || !pass))) {
     throw new EmailConfigError(
-      'Email service is not configured on the server. Please set SMTP_USER and SMTP_PASS in environment variables.'
+      'Email service is not configured on the server. Please set BREVO_API_KEY + SMTP_FROM, or SMTP_USER and SMTP_PASS in Secrets.'
     );
   }
 
-  return { host, port, secure, user, pass, from: from || 'no-reply@dicsglobal.com' };
+  return { host, port, secure, user, pass, from };
 }
 
 export function isSmtpConfigured(): boolean {
+  try {
+    if (getBrevoConfig()) return true;
+  } catch {
+    return false;
+  }
   try {
     getSmtpConfig();
     return true;
@@ -117,12 +175,37 @@ export async function verifySmtpConnection(): Promise<{
   reason?: string;
 }> {
   try {
+    const brevo = getBrevoConfig();
+    if (brevo) {
+      const res = await fetch('https://api.brevo.com/v3/account', {
+        method: 'GET',
+        headers: {
+          'api-key': brevo.apiKey,
+          Accept: 'application/json',
+        },
+        signal: AbortSignal.timeout(10_000),
+      });
+      if (res.ok) {
+        return { ready: true };
+      }
+      if (res.status === 401 || res.status === 403) {
+        return {
+          ready: false,
+          reason: 'Brevo API key authentication failed (check BREVO_API_KEY)',
+        };
+      }
+      return {
+        ready: false,
+        reason: `Brevo verification failed (HTTP ${res.status})`,
+      };
+    }
+
     const { transporter } = createTransporter();
     await transporter.verify();
     return { ready: true };
   } catch (err) {
     if (err instanceof EmailConfigError) {
-      return { ready: false, reason: 'SMTP credentials not configured' };
+      return { ready: false, reason: err.message };
     }
     const code =
       typeof err === 'object' && err !== null && 'code' in err
@@ -131,7 +214,7 @@ export async function verifySmtpConnection(): Promise<{
     if (code === 'EAUTH') {
       return {
         ready: false,
-        reason: 'SMTP authentication failed (check SMTP_USER and App Password)',
+        reason: 'SMTP authentication failed (check SMTP_USER and SMTP_PASS)',
       };
     }
     if (code === 'ETIMEDOUT' || code === 'ECONNREFUSED' || code === 'ENOTFOUND') {
@@ -140,7 +223,7 @@ export async function verifySmtpConnection(): Promise<{
         reason: `Could not reach SMTP server (${code})`,
       };
     }
-    return { ready: false, reason: 'SMTP verification failed' };
+    return { ready: false, reason: 'Email service verification failed' };
   }
 }
 
@@ -182,9 +265,72 @@ function renderHtmlRows(rows: Array<[string, string]>) {
     .join('');
 }
 
+async function sendMailMessage(params: {
+  to: string;
+  replyTo: string;
+  subject: string;
+  text: string;
+  html: string;
+  attachments?: CareerAttachmentInput[];
+}): Promise<void> {
+  const brevo = getBrevoConfig();
+  if (brevo) {
+    const payload: Record<string, unknown> = {
+      sender: brevo.sender,
+      to: [{ email: params.to }],
+      replyTo: { email: params.replyTo },
+      subject: params.subject,
+      textContent: params.text,
+      htmlContent: params.html,
+    };
+
+    if (params.attachments && params.attachments.length > 0) {
+      payload.attachment = params.attachments.map((att) => ({
+        name: att.filename,
+        content: att.content.toString('base64'),
+      }));
+    }
+
+    const res = await fetch('https://api.brevo.com/v3/smtp/email', {
+      method: 'POST',
+      headers: {
+        'api-key': brevo.apiKey,
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify(payload),
+      signal: AbortSignal.timeout(15_000),
+    });
+
+    if (!res.ok) {
+      const detail = await res.text().catch(() => '');
+      throw new Error(`Brevo API error (${res.status}): ${detail.slice(0, 300)}`);
+    }
+    return;
+  }
+
+  const { transporter, from } = createTransporter();
+  await transporter.sendMail({
+    from,
+    to: params.to,
+    replyTo: params.replyTo,
+    subject: params.subject,
+    text: params.text,
+    html: params.html,
+    ...(params.attachments && params.attachments.length > 0
+      ? {
+          attachments: params.attachments.map((att) => ({
+            filename: att.filename,
+            content: att.content,
+            contentType: att.contentType,
+          })),
+        }
+      : {}),
+  });
+}
+
 export async function sendEnquiryEmail(data: EnquiryEmailInput): Promise<void> {
   const recipient = getEnquiryRecipient();
-  const { transporter, from } = createTransporter();
 
   const kindLabel =
     data.kind === 'product'
@@ -227,8 +373,7 @@ export async function sendEnquiryEmail(data: EnquiryEmailInput): Promise<void> {
   `;
 
   try {
-    await transporter.sendMail({
-      from,
+    await sendMailMessage({
       to: recipient,
       replyTo,
       subject,
@@ -236,6 +381,9 @@ export async function sendEnquiryEmail(data: EnquiryEmailInput): Promise<void> {
       html,
     });
   } catch (err) {
+    if (err instanceof EmailConfigError) {
+      throw err;
+    }
     console.error('[mailer] Failed to send enquiry email:', err);
     throw new EmailDeliveryError(
       'Unable to deliver your enquiry email right now. Please try again or contact us directly.'
@@ -247,7 +395,6 @@ export async function sendCareerApplicationEmail(
   data: CareerEmailInput
 ): Promise<void> {
   const recipient = getCareersRecipient();
-  const { transporter, from } = createTransporter();
 
   const subject = stripHeaderControls(
     `[DICS Career Application] ${data.position} — ${data.fullName}`
@@ -286,20 +433,18 @@ export async function sendCareerApplicationEmail(
   `;
 
   try {
-    await transporter.sendMail({
-      from,
+    await sendMailMessage({
       to: recipient,
       replyTo,
       subject,
       text,
       html,
-      attachments: data.attachments.map((att) => ({
-        filename: att.filename,
-        content: att.content,
-        contentType: att.contentType,
-      })),
+      attachments: data.attachments,
     });
   } catch (err) {
+    if (err instanceof EmailConfigError) {
+      throw err;
+    }
     console.error('[mailer] Failed to send career application email:', err);
     throw new EmailDeliveryError(
       'Unable to deliver your career application email right now. Please try again or email hr@dicsglobal.com directly.'
