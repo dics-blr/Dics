@@ -188,6 +188,7 @@ async function startServer() {
   const app = express();
   const port = Number(process.env.PORT) || 3000;
 
+  app.set('trust proxy', 1);
   app.use(express.json({ limit: '1mb' }));
   app.use((err: unknown, _req: Request, res: Response, next: NextFunction) => {
     if (err instanceof SyntaxError && 'body' in err) {
@@ -208,7 +209,7 @@ async function startServer() {
     });
 
   app.get('/api/health', async (_req, res) => {
-    if (!smtpCheck && isSmtpConfigured()) {
+    if ((!smtpCheck || !smtpCheck.ready) && isSmtpConfigured()) {
       smtpCheck = await verifySmtpConnection();
     }
     res.json({
@@ -358,6 +359,14 @@ async function startServer() {
 
     appendRecord('applications.json', record, memoryApplications);
     res.json({ ok: true, emailed: true, id: record.id });
+  });
+
+  app.use('/api', (_req, res) => {
+    res.status(404).json({
+      ok: false,
+      emailed: false,
+      error: 'API endpoint not found.',
+    });
   });
 
   if (process.env.NODE_ENV !== 'production') {

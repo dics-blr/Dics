@@ -80,43 +80,65 @@ function buildEnquiryWhatsApp(data: EnquiryPayload): string {
   return `https://wa.me/${SITE.whatsappNumber}?text=${encodeURIComponent(text)}`;
 }
 
+interface ApiSubmissionResponse {
+  ok?: boolean;
+  emailed?: boolean;
+  id?: string;
+  error?: string;
+}
+
+function parseJsonSafely(raw: string): ApiSubmissionResponse | null {
+  if (!raw) return null;
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    return parsed && typeof parsed === 'object'
+      ? (parsed as ApiSubmissionResponse)
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 async function postEnquiryWithRetry(payload: EnquiryPayload) {
   let lastResponse: Response | null = null;
-  for (let attempt = 0; attempt < 2; attempt++) {
+  const retryDelaysMs = [1200, 1800, 2500];
+
+  for (let attempt = 0; attempt <= retryDelaysMs.length; attempt++) {
     try {
       const res = await fetch('/api/enquiry', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
         body: JSON.stringify(payload),
       });
       lastResponse = res;
-      if (res.status >= 502 && res.status <= 504 && attempt === 0) {
-        await new Promise((r) => setTimeout(r, 600));
+
+      const isTransientStatus = res.status >= 502 && res.status <= 504;
+      if (isTransientStatus && attempt < retryDelaysMs.length) {
+        await new Promise((r) => setTimeout(r, retryDelaysMs[attempt]));
         continue;
       }
+
       const raw = await res.text();
-      let json: {
-        ok?: boolean;
-        emailed?: boolean;
-        id?: string;
-        error?: string;
-      } | null = null;
-      if (raw) {
-        try {
-          json = JSON.parse(raw) as {
-            ok?: boolean;
-            emailed?: boolean;
-            id?: string;
-            error?: string;
-          };
-        } catch {
-          json = null;
-        }
+      const json = parseJsonSafely(raw);
+      const isWarmupHtml =
+        !json &&
+        res.ok &&
+        (raw.includes('Starting Server') ||
+          (res.headers.get('content-type') ?? '').includes('text/html'));
+
+      if (isWarmupHtml && attempt < retryDelaysMs.length) {
+        await new Promise((r) => setTimeout(r, retryDelaysMs[attempt]));
+        continue;
       }
+
       return { res, json };
     } catch {
-      if (attempt === 0) {
-        await new Promise((r) => setTimeout(r, 600));
+      if (attempt < retryDelaysMs.length) {
+        await new Promise((r) => setTimeout(r, retryDelaysMs[attempt]));
         continue;
       }
       throw new Error('Network error');
@@ -343,7 +365,9 @@ export function EnquiryForm({
           id="hp-website"
           name="website"
           tabIndex={-1}
-          autoComplete="new-password"
+          autoComplete="off"
+          data-lpignore="true"
+          data-1p-ignore="true"
         />
       </div>
 

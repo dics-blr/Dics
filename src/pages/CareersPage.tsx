@@ -305,30 +305,58 @@ function CareersForm({ position }: { position: string }) {
         id?: string;
         error?: string;
       } | null = null;
+      const retryDelaysMs = [1200, 1800, 2500];
 
-      for (let attempt = 0; attempt < 2; attempt++) {
-        res = await fetch('/api/careers/apply', {
-          method: 'POST',
-          body: submitBody,
-        });
-        if (res.status >= 502 && res.status <= 504 && attempt === 0) {
-          await new Promise((r) => setTimeout(r, 600));
-          continue;
-        }
-        const text = await res.text();
-        if (text) {
-          try {
-            json = JSON.parse(text) as {
-              ok?: boolean;
-              emailed?: boolean;
-              id?: string;
-              error?: string;
-            };
-          } catch {
-            json = null;
+      for (let attempt = 0; attempt <= retryDelaysMs.length; attempt++) {
+        try {
+          res = await fetch('/api/careers/apply', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { Accept: 'application/json' },
+            body: submitBody,
+          });
+          if (
+            res.status >= 502 &&
+            res.status <= 504 &&
+            attempt < retryDelaysMs.length
+          ) {
+            await new Promise((r) => setTimeout(r, retryDelaysMs[attempt]));
+            continue;
           }
+          const text = await res.text();
+          json = null;
+          if (text) {
+            try {
+              const parsedJson: unknown = JSON.parse(text);
+              if (parsedJson && typeof parsedJson === 'object') {
+                json = parsedJson as {
+                  ok?: boolean;
+                  emailed?: boolean;
+                  id?: string;
+                  error?: string;
+                };
+              }
+            } catch {
+              json = null;
+            }
+          }
+          const isWarmupHtml =
+            !json &&
+            res.ok &&
+            (text.includes('Starting Server') ||
+              (res.headers.get('content-type') ?? '').includes('text/html'));
+          if (isWarmupHtml && attempt < retryDelaysMs.length) {
+            await new Promise((r) => setTimeout(r, retryDelaysMs[attempt]));
+            continue;
+          }
+          break;
+        } catch (err) {
+          if (attempt < retryDelaysMs.length) {
+            await new Promise((r) => setTimeout(r, retryDelaysMs[attempt]));
+            continue;
+          }
+          throw err;
         }
-        break;
       }
 
       if (!res || !res.ok || !json?.ok || json?.emailed !== true) {
@@ -587,7 +615,13 @@ function CareersForm({ position }: { position: string }) {
       {fieldError('consent')}
 
       <div hidden aria-hidden="true">
-        <input name="website" tabIndex={-1} autoComplete="new-password" />
+        <input
+          name="website"
+          tabIndex={-1}
+          autoComplete="off"
+          data-lpignore="true"
+          data-1p-ignore="true"
+        />
       </div>
 
       {serverError && (
