@@ -132,7 +132,7 @@ function MegaMenuElevatorsItem({ onNavigate }: { onNavigate: () => void }) {
         className="group flex items-start gap-3 rounded-md p-2 hover:bg-tech"
       >
         <img
-          src={SITE_MEDIA.elevatorCtrlMain}
+          src={SITE_MEDIA.elevatorLobby}
           alt=""
           loading="lazy"
           className="h-11 w-11 shrink-0 rounded border border-border bg-card object-cover"
