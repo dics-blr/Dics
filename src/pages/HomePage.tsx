@@ -25,17 +25,13 @@ import {
   SITE,
   SITE_MEDIA,
 } from '../data/site';
-import { ALL_PRODUCTS, getCategory, getCategoryProducts } from '../lib/catalog';
+import { getCategory, getCategoryProducts } from '../lib/catalog';
 
 const HERO_STATS = [
   { value: null as number | null, label: 'Established in Bangalore', suffix: '1996' },
-  {
-    value: ALL_PRODUCTS.length,
-    label: 'Products in our online catalogue',
-    suffix: '+',
-  },
-  { value: 8, label: 'Global automation brand associations', suffix: '' },
-  { value: 11, label: 'Office locations listed across India', suffix: '' },
+  { value: 300, label: 'Dedicated engineers & employees', suffix: '+' },
+  { value: 14, label: 'Branch offices across India', suffix: '' },
+  { value: 10, label: 'Global automation brand partners', suffix: '+' },
 ];
 
 const CAPABILITIES = [

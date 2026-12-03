@@ -441,33 +441,33 @@ export function SiteHeader() {
       </div>
 
       <div className="border-b border-border bg-card">
-        <div className="container-site flex h-14 items-center justify-between gap-4 sm:gap-6">
+        <div className="container-site flex h-16 items-center justify-between gap-4 sm:h-[4.25rem] sm:gap-6">
           <Link to="/" aria-label="DICS — home" className="shrink-0">
             <img
               src={SITE_MEDIA.logoMark}
               alt="DICS — Digital Instruments & Control Systems"
               width={474}
               height={140}
-              className="h-8 w-auto lg:h-9"
+              className="h-10 w-auto sm:h-11"
             />
           </Link>
 
-          <div className="hidden items-center gap-5 lg:flex">
+          <div className="hidden items-center gap-6 lg:flex">
             <a
               href={SITE.phones[0].href}
-              className="group flex items-center gap-2 text-[13px] font-semibold text-navy hover:text-primary"
+              className="group flex items-center gap-2.5 text-sm font-semibold text-navy hover:text-primary"
             >
-              <span className="grid h-7 w-7 place-items-center rounded-full bg-tech text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
-                <Phone className="h-3.5 w-3.5" aria-label="Phone" />
+              <span className="grid h-8 w-8 place-items-center rounded-full bg-tech text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+                <Phone className="h-4 w-4" aria-label="Phone" />
               </span>
               {SITE.phones[0].label}
             </a>
             <a
               href={`mailto:${SITE.email}`}
-              className="group flex items-center gap-2 text-[13px] font-semibold text-navy hover:text-primary"
+              className="group flex items-center gap-2.5 text-sm font-semibold text-navy hover:text-primary"
             >
-              <span className="grid h-7 w-7 place-items-center rounded-full bg-tech text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
-                <Mail className="h-3.5 w-3.5" aria-label="Email" />
+              <span className="grid h-8 w-8 place-items-center rounded-full bg-tech text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+                <Mail className="h-4 w-4" aria-label="Email" />
               </span>
               {SITE.email}
             </a>
@@ -475,10 +475,10 @@ export function SiteHeader() {
               href={SITE.mapUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="group hidden items-center gap-2 text-[13px] font-semibold text-navy hover:text-primary xl:flex"
+              className="group hidden items-center gap-2.5 text-sm font-semibold text-navy hover:text-primary xl:flex"
             >
-              <span className="grid h-7 w-7 place-items-center rounded-full bg-tech text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
-                <MapPin className="h-3.5 w-3.5" aria-label="Location" />
+              <span className="grid h-8 w-8 place-items-center rounded-full bg-tech text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+                <MapPin className="h-4 w-4" aria-label="Location" />
               </span>
               Peenya, Bangalore
             </a>
@@ -487,7 +487,7 @@ export function SiteHeader() {
           <Button
             variant="outline"
             size="icon"
-            className="h-9 w-9 lg:hidden"
+            className="h-10 w-10 lg:hidden"
             aria-label="Open menu"
             aria-expanded={mobileOpen}
             onClick={() => setMobileOpen(true)}

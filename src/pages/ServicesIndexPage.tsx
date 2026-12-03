@@ -10,6 +10,9 @@ export default function ServicesIndexPage() {
         title="Engineering & service capabilities"
         eyebrow="Services"
         crumbs={[{ label: 'Services' }]}
+        image="/assets/site/system-integration.jpg"
+        imageAlt="Engineers commissioning industrial automation panels"
+        imageFit="cover"
         intro="With three decades of domain expertise, DICS designs, engineers and implements control architectures — PLC automation, SCADA, HMI, motion control and process instrumentation."
       />
 
@@ -38,15 +41,32 @@ export default function ServicesIndexPage() {
             <li key={s.slug}>
               <Link
                 to={`/services/${s.slug}`}
-                className="group flex h-full flex-col rounded-lg border border-border bg-card p-6 transition-all hover:border-primary/40 hover:shadow-lift"
+                className="group flex h-full flex-col overflow-hidden rounded-lg border border-border bg-card transition-all hover:border-primary/40 hover:shadow-lift"
               >
-                <h2 className="text-lg font-semibold group-hover:text-primary">
-                  {s.title}
-                </h2>
-                <p className="mt-2 text-sm text-muted-foreground">{s.short}</p>
-                <span className="mt-auto inline-flex items-center gap-1 pt-4 text-sm font-semibold text-primary">
-                  Details <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                </span>
+                <div
+                  className={`aspect-[16/9] overflow-hidden border-b border-border ${
+                    s.imageFit === 'contain' ? 'bg-card p-3' : 'bg-muted'
+                  }`}
+                >
+                  <img
+                    src={s.image}
+                    alt={s.title}
+                    loading="lazy"
+                    referrerPolicy="no-referrer"
+                    className={`h-full w-full transition-transform duration-500 group-hover:scale-105 ${
+                      s.imageFit === 'contain' ? 'object-contain' : 'object-cover'
+                    }`}
+                  />
+                </div>
+                <div className="flex flex-1 flex-col p-5">
+                  <h2 className="text-lg font-semibold group-hover:text-primary">
+                    {s.title}
+                  </h2>
+                  <p className="mt-2 text-sm text-muted-foreground">{s.short}</p>
+                  <span className="mt-auto inline-flex items-center gap-1 pt-4 text-sm font-semibold text-primary">
+                    Details <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+                  </span>
+                </div>
               </Link>
             </li>
           ))}

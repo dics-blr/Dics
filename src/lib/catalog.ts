@@ -71,6 +71,15 @@ const CATEGORY_OVERRIDES: Record<string, CategoryOverride> = {
     image: '/assets/site/patlite-lr6-direct-mount.jpg',
   },
   'signal-tower': { image: '/assets/site/patlite-lr6-direct-mount.jpg' },
+  'busbar-auxiliaries': {
+    image: 'https://dicsglobal.com/wp-content/uploads/2022/11/busbars.jpg',
+  },
+  'autonics-lidar': {
+    image: 'https://dicsglobal.com/wp-content/uploads/2022/10/LSE.png',
+  },
+  'motion-controllers': {
+    image: 'https://dicsglobal.com/wp-content/uploads/2024/01/CJ1W-NC-500.jpg',
+  },
 };
 
 const DRIVE_CATEGORY_SLUGS = new Set([
@@ -160,6 +169,9 @@ const PRODUCT_IMAGE_OVERRIDES: Record<string, string> = {
   'omron-c-servo-system-1s-series-r88m-1-r88d-1sn-ect': '/assets/site/product-6402.jpg',
   'omron-c-servo-system-1s-series-with-safety-functionality-r88m-1a-r88d-1san-ect':
     '/assets/site/product-6400.jpg',
+  lr10: '/assets/site/patlite-lr6-direct-mount.jpg',
+  'lr6-usb': '/assets/site/patlite-lr6-direct-mount.jpg',
+  'ne-usb': '/assets/site/patlite-lr6-direct-mount.jpg',
 };
 
 const EXTRA_FUJI_DRIVES = [

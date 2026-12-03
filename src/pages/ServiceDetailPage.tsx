@@ -24,6 +24,9 @@ export default function ServiceDetailPage() {
         title={service.title}
         eyebrow="Service"
         intro={service.short}
+        image={service.image}
+        imageAlt={service.title}
+        imageFit={service.imageFit ?? 'cover'}
         crumbs={[{ label: 'Services', to: '/services' }, { label: service.title }]}
       />
 

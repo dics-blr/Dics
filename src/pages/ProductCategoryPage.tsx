@@ -358,6 +358,72 @@ function getSingleBrandForCategory(cat: Category): string | undefined {
   return brands.size === 1 ? [...brands][0] : undefined;
 }
 
+function getCategoryBannerMedia(
+  cat: Category,
+  fallbackImage?: string
+): { src?: string; fit: 'cover' | 'contain'; alt: string } {
+  const displayName = getCategoryDisplayName(cat);
+  if (cat.slug === 'ac-drives' || cat.slug === 'variable-frequency-drives') {
+    return {
+      src: SITE_MEDIA.fujiInverterRange,
+      fit: 'contain',
+      alt: 'Complete Fuji Electric low-voltage AC drives and inverter lineup',
+    };
+  }
+  if (cat.slug === 'fuji-drives-inverters') {
+    return {
+      src: '/assets/site/frenic-ace-clear.jpg',
+      fit: 'contain',
+      alt: 'Fuji Electric FRENIC AC drives range',
+    };
+  }
+  if (cat.slug === 'omron-drives-inverters') {
+    return {
+      src: '/assets/site/omron-3g3rx2-clear.jpg',
+      fit: 'contain',
+      alt: 'OMRON 3G3RX2 and 3G3MX2 AC drives range',
+    };
+  }
+  if (
+    ['automation-systems', 'plc', 'fuji', 'omron', 'crouzet-programmable-relays'].includes(
+      cat.slug
+    )
+  ) {
+    return {
+      src: '/assets/site/automation-control.jpg',
+      fit: 'cover',
+      alt: `${displayName} PLC and control hardware`,
+    };
+  }
+  if (
+    ['hmi-ipc', 'proface', 'fuji-hmi-ipc', 'omron-hmi-ipc', 'autonics-hmi-ipc', 'scada'].includes(
+      cat.slug
+    )
+  ) {
+    return {
+      src: '/assets/site/plc-hmi-scada.jpg',
+      fit: 'cover',
+      alt: `${displayName} operator interface and visualisation`,
+    };
+  }
+  if (
+    ['robotics', 'collaborative-robots', 'industrial-robots', 'scara-robots', 'omron-robotics'].includes(
+      cat.slug
+    )
+  ) {
+    return {
+      src: '/assets/site/industry-1.jpg',
+      fit: 'cover',
+      alt: `${displayName} industrial robotics automation`,
+    };
+  }
+  return {
+    src: cat.image ?? fallbackImage,
+    fit: 'contain',
+    alt: `${displayName} product range`,
+  };
+}
+
 export default function ProductCategoryPage() {
   const { '*': splat = '' } = useParams<{ '*': string }>();
   const parts = splat.split('/').filter(Boolean);
@@ -379,13 +445,7 @@ export default function ProductCategoryPage() {
     'omron-drives-inverters',
   ].includes(cat.slug);
   const displayName = getCategoryDisplayName(cat);
-  const bannerImage = isAcDrives || cat.slug === 'variable-frequency-drives'
-    ? SITE_MEDIA.fujiInverterRange
-    : cat.slug === 'fuji-drives-inverters'
-    ? '/assets/site/frenic-ace-clear.jpg'
-    : cat.slug === 'omron-drives-inverters'
-    ? '/assets/site/omron-3g3rx2-clear.jpg'
-    : undefined;
+  const banner = getCategoryBannerMedia(cat, products[0]?.images[0]);
 
   return (
     <>
@@ -393,12 +453,9 @@ export default function ProductCategoryPage() {
         title={displayName}
         eyebrow={isVfdRange ? 'Variable Frequency Drives · Fuji Electric & OMRON' : undefined}
         intro={cat.description || undefined}
-        image={bannerImage}
-        imageAlt={
-          isAcDrives || cat.slug === 'variable-frequency-drives'
-            ? 'Complete Fuji Electric low-voltage AC drives and inverter lineup'
-            : `${displayName} range`
-        }
+        image={banner.src}
+        imageAlt={banner.alt}
+        imageFit={banner.fit}
         crumbs={[
           { label: 'Products', to: '/products' },
           ...trail.map((c) => ({

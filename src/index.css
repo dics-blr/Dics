@@ -152,16 +152,17 @@
   background: var(--gradient-hero-mobile);
 }
 .bg-banner-fade {
-  background: linear-gradient(90deg, var(--navy) 0%, var(--navy) 38%, var(--navy) 62%, transparent 80%);
+  background: linear-gradient(90deg, var(--navy) 0%, var(--navy) 42%, var(--navy) 64%, transparent 84%);
 }
 @supports (color: color-mix(in lab, red, red)) {
   .bg-banner-fade {
     background: linear-gradient(
       90deg,
-      color-mix(in oklab, var(--navy) 96%, transparent) 0%,
-      color-mix(in oklab, var(--navy) 88%, transparent) 38%,
-      color-mix(in oklab, var(--navy) 25%, transparent) 62%,
-      transparent 80%
+      color-mix(in oklab, var(--navy) 97%, transparent) 0%,
+      color-mix(in oklab, var(--navy) 94%, transparent) 42%,
+      color-mix(in oklab, var(--navy) 62%, transparent) 56%,
+      color-mix(in oklab, var(--navy) 15%, transparent) 72%,
+      transparent 84%
     );
   }
 }

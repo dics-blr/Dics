@@ -24,6 +24,8 @@ export interface ServiceItem {
   slug: string;
   title: string;
   short: string;
+  image: string;
+  imageFit?: 'cover' | 'contain';
   body: string[];
   challenges: string[];
   related: string[];
@@ -376,6 +378,8 @@ export const SERVICES: ServiceItem[] = [
     slug: 'plc-services',
     title: 'PLC Services',
     short: 'PLC programming, retrofits and troubleshooting for machines and process lines.',
+    image: '/assets/site/automation-control.jpg',
+    imageFit: 'cover',
     body: [
       'DICS engineers design, program and commission PLC-based control architectures for individual machines and complete process lines.',
       'Work covers new application programming, migration of obsolete controllers, I/O expansion, communication networking and fault diagnosis on running systems.',
@@ -391,6 +395,8 @@ export const SERVICES: ServiceItem[] = [
     slug: 'hmi-services',
     title: 'HMI Services',
     short: 'Operator panel design, screen development and HMI replacement.',
+    image: '/assets/site/plc-hmi-scada.jpg',
+    imageFit: 'cover',
     body: [
       'We develop clear operator screens, alarm handling and recipe management so operators can run machines confidently.',
       'Services include HMI application development, replacement of failed or obsolete panels, and connection to PLCs and drives.',
@@ -406,6 +412,8 @@ export const SERVICES: ServiceItem[] = [
     slug: 'vfd-services',
     title: 'VFD & AC Drive Services',
     short: 'Selection, parameterisation, commissioning and repair of variable frequency drives.',
+    image: '/assets/site/drives-motion.jpg',
+    imageFit: 'cover',
     body: [
       'DICS supports variable frequency drive applications from motor and drive selection through parameter setup, commissioning and repair.',
       'Correct drive configuration helps control motor speed, reduce mechanical stress and support energy-efficient operation.',
@@ -421,6 +429,8 @@ export const SERVICES: ServiceItem[] = [
     slug: 'servo-drive-services',
     title: 'Servo AC/DC Drive Services',
     short: 'Servo system tuning, commissioning and service for precise motion.',
+    image: '/assets/site/omron-1s-servo.jpg',
+    imageFit: 'contain',
     body: [
       'Our team configures and tunes servo motors and drives for positioning, indexing and synchronised motion applications.',
       'We also support motion controllers, stepper systems and linear and rotary actuators.',
@@ -436,6 +446,8 @@ export const SERVICES: ServiceItem[] = [
     slug: 'factory-automation',
     title: 'Factory Automation & System Integration',
     short: 'Turnkey automation: electrical design, panels, software and commissioning.',
+    image: '/assets/site/system-integration.jpg',
+    imageFit: 'cover',
     body: [
       'From system retrofits to greenfield deployments, DICS provides end-to-end project execution — electrical design, panel fabrication, software development, field commissioning and lifecycle support.',
       'Solutions combine PLC, HMI, SCADA, motion control, sensors and instrumentation into one working system.',
@@ -451,6 +463,8 @@ export const SERVICES: ServiceItem[] = [
     slug: 'robotics',
     title: 'Robotics',
     short: 'Robot application support for handling, assembly and inspection.',
+    image: '/assets/site/industry-1.jpg',
+    imageFit: 'cover',
     body: [
       'DICS supports robotics deployment including articulated, SCARA, collaborative and mobile robots, together with machine vision for inspection and guidance.',
       'We help define the application, integrate the robot with machine controls and commission the cell.',
@@ -466,6 +480,8 @@ export const SERVICES: ServiceItem[] = [
     slug: 'smps-services',
     title: 'SMPS Services',
     short: 'Diagnosis and service of switch-mode power supplies.',
+    image: 'https://dicsglobal.com/wp-content/uploads/2022/09/Power-module-1.jpg',
+    imageFit: 'contain',
     body: [
       'Switch-mode power supplies keep controllers, sensors and HMIs running. DICS diagnoses power supply faults and supports repair or replacement.',
       'Our test facility in Bangalore supports investigation of product-related issues.',
@@ -481,6 +497,8 @@ export const SERVICES: ServiceItem[] = [
     slug: 'operator-panel-services',
     title: 'Operator Panel Services',
     short: 'Repair, replacement and upgrade of operator panels and interfaces.',
+    image: 'https://dicsglobal.com/wp-content/uploads/2023/10/LB-LBW-500X500.jpg',
+    imageFit: 'contain',
     body: [
       'We support operator panels, pushbutton stations and signalling devices that operators rely on every shift.',
       'This includes replacement of obsolete panels, emergency stop and interlock devices, and visual signalling.',

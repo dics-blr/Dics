@@ -49,6 +49,7 @@ export function PageBanner({
   eyebrow,
   image,
   imageAlt,
+  imageFit = 'cover',
 }: {
   title: string;
   intro?: React.ReactNode;
@@ -56,38 +57,69 @@ export function PageBanner({
   eyebrow?: string;
   image?: string;
   imageAlt?: string;
+  imageFit?: 'cover' | 'contain';
 }) {
+  const [imgFailed, setImgFailed] = React.useState(false);
+
+  React.useEffect(() => {
+    setImgFailed(false);
+  }, [image]);
+
+  const showImage = Boolean(image && !imgFailed);
+
   return (
-    <section className="relative overflow-hidden bg-navy-gradient text-navy-foreground">
-      <div className="bg-grid absolute inset-0 opacity-40" aria-hidden="true" />
-      <div
-        className={`container-site relative py-8 sm:py-10 lg:py-14 ${
-          image ? 'grid items-center gap-6 sm:gap-8 lg:grid-cols-[1.05fr_1fr]' : ''
-        }`}
-      >
-        <div>
-          <Breadcrumbs crumbs={crumbs} />
-          {eyebrow && (
-            <p className="mt-5 font-mono text-xs tracking-[0.02em] text-navy-foreground sm:mt-6">
-              {eyebrow}
-            </p>
-          )}
-          <h1 className="mt-3 max-w-4xl text-2xl font-bold text-navy-foreground sm:text-3xl md:text-5xl">
-            {title}
-          </h1>
-          {intro && (
-            <div className="mt-4 max-w-3xl text-base leading-relaxed text-navy-muted md:text-lg">
-              {intro}
-            </div>
-          )}
-        </div>
-        {image && (
-          <div className="overflow-hidden rounded-xl border border-white/30 bg-[#e6eaf0] p-2.5 shadow-lift sm:p-3.5">
-            <img
-              src={image}
-              alt={imageAlt ?? title}
-              className="block h-auto max-h-60 w-full object-contain"
-            />
+    <section
+      className={`relative isolate overflow-hidden text-navy-foreground ${
+        showImage ? 'bg-navy' : 'bg-navy-gradient'
+      }`}
+    >
+      <div className="bg-grid absolute inset-0 -z-20 opacity-40" aria-hidden="true" />
+      {showImage && imageFit === 'contain' && (
+        <div className="absolute inset-0 -z-20 bg-[#edf1f5]" aria-hidden="true" />
+      )}
+      {showImage && (
+        <img
+          src={image}
+          alt={imageAlt ?? ''}
+          referrerPolicy="no-referrer"
+          onError={() => setImgFailed(true)}
+          className={
+            imageFit === 'contain'
+              ? 'pointer-events-none absolute inset-y-0 right-0 -z-10 h-full w-full object-contain object-right py-2 pr-3 mix-blend-multiply sm:py-3 sm:pr-6 lg:pr-12'
+              : 'pointer-events-none absolute inset-0 -z-10 h-full w-full object-cover object-center'
+          }
+        />
+      )}
+      {showImage && (
+        <>
+          <div className="bg-banner-fade absolute inset-0 -z-10" aria-hidden="true" />
+          <div
+            className="absolute inset-0 -z-10 bg-navy/75 md:hidden"
+            aria-hidden="true"
+          />
+        </>
+      )}
+      <div className="container-site relative py-10 sm:py-12 lg:py-16">
+        <Breadcrumbs crumbs={crumbs} />
+        {eyebrow && (
+          <p className="mt-5 font-mono text-xs tracking-[0.02em] text-navy-foreground sm:mt-6">
+            {eyebrow}
+          </p>
+        )}
+        <h1
+          className={`mt-3 text-2xl font-bold text-navy-foreground sm:text-3xl md:text-5xl ${
+            showImage ? 'max-w-2xl' : 'max-w-4xl'
+          }`}
+        >
+          {title}
+        </h1>
+        {intro && (
+          <div
+            className={`mt-4 text-base leading-relaxed text-navy-muted md:text-lg ${
+              showImage ? 'max-w-xl' : 'max-w-3xl'
+            }`}
+          >
+            {intro}
           </div>
         )}
       </div>

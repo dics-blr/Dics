@@ -73,6 +73,9 @@ export default function ProductsPage() {
         title="Product catalogue"
         eyebrow={`${ALL_PRODUCTS.length} products`}
         crumbs={[{ label: 'Products' }]}
+        image="/assets/site/control-panel-CxcYhvQg.jpg"
+        imageAlt="Automation engineer inspecting PLC, drives and control panel components"
+        imageFit="cover"
         intro="Search by model or series, or filter by category and manufacturer. Every product page has a Request a Quote option."
       />
 
