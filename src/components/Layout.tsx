@@ -13,6 +13,7 @@ import {
   SITE_MEDIA,
 } from '../data/site';
 import {
+  ALL_PRODUCTS,
   getCategory,
   getCategoryChildren,
   getCategoryPath,
@@ -335,10 +336,10 @@ function MobileMenu({ onNavigate }: { onNavigate: () => void }) {
           </Link>
         </Button>
         <a href={SITE.phones[0].href} className="flex items-center gap-2 text-sm text-navy">
-          <Phone className="h-4 w-4 text-primary" /> {SITE.phones[0].label}
+          <Phone className="h-4 w-4 shrink-0 text-primary" /> {SITE.phones[0].label}
         </a>
-        <a href={`mailto:${SITE.email}`} className="flex items-center gap-2 text-sm text-navy">
-          <Mail className="h-4 w-4 text-primary" /> {SITE.email}
+        <a href={`mailto:${SITE.email}`} className="flex items-center gap-2 break-all text-sm text-navy">
+          <Mail className="h-4 w-4 shrink-0 text-primary" /> {SITE.email}
         </a>
       </div>
     </nav>
@@ -402,10 +403,10 @@ export function SiteHeader() {
       to={to}
       end={to === '/'}
       className={({ isActive }) =>
-        `flex h-14 items-center px-3 text-sm font-medium hover:bg-navy-foreground/10 hover:text-navy-foreground ${
+        `flex h-14 items-center border-b-2 px-3 text-sm font-medium transition-colors hover:bg-navy-foreground/10 hover:text-navy-foreground ${
           isActive
-            ? 'bg-navy-foreground/15 font-semibold text-navy-foreground'
-            : 'text-navy-foreground/90'
+            ? 'border-brand bg-navy-foreground/15 font-semibold text-navy-foreground'
+            : 'border-transparent text-navy-foreground/90'
         }`
       }
     >
@@ -440,33 +441,33 @@ export function SiteHeader() {
       </div>
 
       <div className="border-b border-border bg-card">
-        <div className="container-site flex h-20 items-center justify-between gap-6">
+        <div className="container-site flex h-14 items-center justify-between gap-4 sm:gap-6">
           <Link to="/" aria-label="DICS — home" className="shrink-0">
             <img
               src={SITE_MEDIA.logoMark}
               alt="DICS — Digital Instruments & Control Systems"
               width={474}
               height={140}
-              className="h-10 w-auto lg:h-12"
+              className="h-8 w-auto lg:h-9"
             />
           </Link>
 
-          <div className="hidden items-center gap-7 lg:flex">
+          <div className="hidden items-center gap-5 lg:flex">
             <a
               href={SITE.phones[0].href}
-              className="group flex items-center gap-2.5 text-sm font-semibold text-navy hover:text-primary"
+              className="group flex items-center gap-2 text-[13px] font-semibold text-navy hover:text-primary"
             >
-              <span className="grid h-9 w-9 place-items-center rounded-full bg-tech text-primary">
-                <Phone className="h-4 w-4" aria-label="Phone" />
+              <span className="grid h-7 w-7 place-items-center rounded-full bg-tech text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+                <Phone className="h-3.5 w-3.5" aria-label="Phone" />
               </span>
               {SITE.phones[0].label}
             </a>
             <a
               href={`mailto:${SITE.email}`}
-              className="group flex items-center gap-2.5 text-sm font-semibold text-navy hover:text-primary"
+              className="group flex items-center gap-2 text-[13px] font-semibold text-navy hover:text-primary"
             >
-              <span className="grid h-9 w-9 place-items-center rounded-full bg-tech text-primary">
-                <Mail className="h-4 w-4" aria-label="Email" />
+              <span className="grid h-7 w-7 place-items-center rounded-full bg-tech text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+                <Mail className="h-3.5 w-3.5" aria-label="Email" />
               </span>
               {SITE.email}
             </a>
@@ -474,10 +475,10 @@ export function SiteHeader() {
               href={SITE.mapUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden items-center gap-2.5 text-sm font-semibold text-navy hover:text-primary xl:flex"
+              className="group hidden items-center gap-2 text-[13px] font-semibold text-navy hover:text-primary xl:flex"
             >
-              <span className="grid h-9 w-9 place-items-center rounded-full bg-tech text-primary">
-                <MapPin className="h-4 w-4" aria-label="Location" />
+              <span className="grid h-7 w-7 place-items-center rounded-full bg-tech text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+                <MapPin className="h-3.5 w-3.5" aria-label="Location" />
               </span>
               Peenya, Bangalore
             </a>
@@ -486,7 +487,7 @@ export function SiteHeader() {
           <Button
             variant="outline"
             size="icon"
-            className="lg:hidden"
+            className="h-9 w-9 lg:hidden"
             aria-label="Open menu"
             aria-expanded={mobileOpen}
             onClick={() => setMobileOpen(true)}
@@ -565,7 +566,12 @@ export function SiteHeader() {
             {navLinkItem('/contact-us', 'Contact Us')}
           </nav>
 
-          <Button asChild variant="hero" size="sm" className="h-9 px-5">
+          <Button
+            asChild
+            variant="hero"
+            size="sm"
+            className="h-9 px-5"
+          >
             <Link to="/request-a-quote">Enquiry</Link>
           </Button>
         </div>
@@ -619,7 +625,7 @@ export function SiteHeader() {
                   ))}
                   <div className="rounded-lg bg-navy-gradient p-6 text-navy-foreground">
                     <p className="font-display text-lg font-semibold">
-                      858 catalogued products
+                      {ALL_PRODUCTS.length} catalogued products
                     </p>
                     <p className="mt-2 text-sm text-navy-muted">
                       Search by model, series or manufacturer across the full catalogue.
@@ -711,7 +717,7 @@ export function SiteHeader() {
 export function SiteFooter() {
   return (
     <footer className="bg-navy-deep text-navy-muted">
-      <div className="container-site grid gap-10 py-16 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+      <div className="container-site grid gap-8 py-12 sm:gap-10 sm:py-16 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div>
           <div className="inline-block rounded-md bg-card p-3">
             <img
@@ -762,7 +768,7 @@ export function SiteFooter() {
                 className="mt-0.5 h-4 w-4 shrink-0 text-navy-foreground"
                 aria-hidden="true"
               />
-              <a href={`mailto:${SITE.email}`} className="hover:text-navy-foreground">
+              <a href={`mailto:${SITE.email}`} className="break-all hover:text-navy-foreground">
                 {SITE.email}
               </a>
             </li>
@@ -892,7 +898,7 @@ export function WhatsAppFloatingButton() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Chat with DICS Global on WhatsApp"
-      className="fixed bottom-5 right-5 z-[100] flex items-center gap-2 rounded-full bg-[#25D366] px-4 py-3 text-white shadow-lg transition-transform hover:scale-105 hover:bg-[#20BA5A] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-green-300"
+      className="fixed bottom-4 right-4 z-[100] flex items-center gap-2 rounded-full bg-[#25D366] px-3.5 py-2.5 text-white shadow-lg transition-transform hover:scale-105 hover:bg-[#20BA5A] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-green-300 sm:bottom-5 sm:right-5 sm:px-4 sm:py-3"
     >
       <svg
         width="24"
@@ -903,11 +909,12 @@ export function WhatsAppFloatingButton() {
         strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"
+        className="h-5 w-5 sm:h-6 sm:w-6"
         aria-hidden="true"
       >
         <path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8A8.5 8.5 0 0 1 8.7 4a8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z" />
       </svg>
-      <span className="text-sm font-semibold">Chat with us</span>
+      <span className="text-xs font-semibold sm:text-sm">Chat with us</span>
     </a>
   );
 }
@@ -935,7 +942,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
         Skip to content
       </a>
       <SiteHeader />
-      <main id="main">{children}</main>
+      <main id="main" className="overflow-x-clip">
+        {children}
+      </main>
       <SiteFooter />
       <WhatsAppFloatingButton />
     </>

@@ -49,6 +49,21 @@ const SUPPORT_ICONS = [SlidersHorizontal, Cpu, Wrench, MapPin, Headphones];
 
 const seriesName = (slug: string) => getProduct(slug)?.name ?? slug;
 
+const FAMILY_MEDIA: Record<string, { src: string; alt: string }> = {
+  general: {
+    src: '/assets/site/frenic-ace-clear.jpg',
+    alt: 'Fuji Electric FRENIC-Ace general-purpose AC drive',
+  },
+  'fan-pump': {
+    src: '/assets/site/frenic-hvac-aqua-clear.jpg',
+    alt: 'Fuji Electric FRENIC-HVAC and AQUA fan and pump AC drive',
+  },
+  lift: {
+    src: '/assets/site/frenic-lift-clear.jpg',
+    alt: 'Fuji Electric FRENIC-Lift dedicated elevator inverter',
+  },
+};
+
 function MatrixDriveChip({ slug }: { slug: string }) {
   const product = getProduct(slug);
   if (!product) return null;
@@ -78,8 +93,9 @@ function DrivesOverviewSection() {
           Low-voltage AC drives for every machine
         </h2>
         <p className="mt-3 max-w-3xl text-muted-foreground">
-          Inverters from Fuji Electric and OMRON, selected, supplied and supported by DICS
-          engineers.
+          Inverters from Fuji Electric and OMRON covering V/f, sensorless vector and
+          closed-loop control from 0.1 kW to 710 kW — selected, supplied and supported by
+          DICS engineers.
         </p>
 
         <div className="mt-8 grid gap-5 md:grid-cols-3">
@@ -87,14 +103,25 @@ function DrivesOverviewSection() {
             const seriesSlugs = Object.entries(DRIVE_SERIES_META)
               .filter(([, meta]) => meta.family === fam.key)
               .map(([slug]) => slug);
+            const media = FAMILY_MEDIA[fam.key];
             return (
               <div
                 key={fam.key}
-                className="flex flex-col rounded-lg border border-border bg-card p-6"
+                className="flex flex-col rounded-lg border border-border bg-card p-6 shadow-card"
               >
+                {media && (
+                  <div className="mb-4 aspect-[16/10] overflow-hidden rounded-md border border-border bg-background p-2">
+                    <img
+                      src={media.src}
+                      alt={media.alt}
+                      loading="lazy"
+                      className="h-full w-full object-contain"
+                    />
+                  </div>
+                )}
                 <h3 className="text-lg font-semibold">{fam.title}</h3>
                 <p className="mt-2 text-sm text-muted-foreground">{fam.text}</p>
-                <p className="mt-4 text-xs font-semibold text-navy">
+                <p className="mt-4 font-mono text-xs font-semibold text-primary">
                   {seriesSlugs.length} series
                 </p>
                 <p className="mt-1 text-sm text-muted-foreground">
@@ -108,13 +135,16 @@ function DrivesOverviewSection() {
         <h3 className="mt-12 text-xl font-semibold">
           General-purpose inverters: from simple to high performance
         </h3>
-        <div className="mt-5 overflow-x-auto">
+        <p className="mt-1 text-xs text-muted-foreground sm:hidden">
+          Swipe horizontally to compare all 5 levels →
+        </p>
+        <div className="-mx-5 mt-4 overflow-x-auto px-5 pb-2 sm:mx-0 sm:mt-5 sm:px-0">
           <div className="grid min-w-[760px] grid-cols-5 gap-3">
             {[1, 2, 3, 4, 5].map((level) => (
               <div key={level} className="flex flex-col">
                 <div
                   className="rounded-t-md bg-primary px-3 py-2 text-primary-foreground"
-                  style={{ opacity: 0.55 + level * 0.09 }}
+                  style={{ opacity: 0.62 + level * 0.095 }}
                 >
                   <span className="block text-xs">Level {level}</span>
                   <span className="block text-sm font-semibold">
@@ -150,7 +180,7 @@ function DrivesSelectionSection() {
             {DRIVE_APPLICATIONS.map((app) => (
               <div
                 key={app.title}
-                className="grid gap-3 p-5 sm:grid-cols-[1fr_1.4fr]"
+                className="grid gap-3 p-4 sm:grid-cols-[1fr_1.4fr] sm:p-5"
               >
                 <div>
                   <h3 className="font-semibold">{app.title}</h3>
@@ -161,7 +191,7 @@ function DrivesSelectionSection() {
                     <Link
                       key={slug}
                       to={`/product/${slug}`}
-                      className="rounded-full border border-border px-3 py-1 text-xs font-medium text-navy hover:border-primary hover:text-primary"
+                      className="rounded-full border border-border px-3 py-1 text-xs font-medium text-navy transition-colors hover:border-primary hover:text-primary"
                     >
                       {seriesName(slug)}
                     </Link>
@@ -175,7 +205,15 @@ function DrivesSelectionSection() {
         <div>
           <p className="eyebrow">Why buy from DICS</p>
           <h2 className="mt-3 text-2xl font-bold md:text-3xl">How we support you</h2>
-          <div className="mt-6 space-y-4">
+          <div className="mt-6 overflow-hidden rounded-lg border border-border bg-card shadow-card">
+            <img
+              src="/assets/site/drives-motion.jpg"
+              alt="Industrial AC drives installed inside a control cabinet"
+              loading="lazy"
+              className="aspect-[16/9] w-full object-cover"
+            />
+          </div>
+          <div className="mt-4 space-y-4">
             {DRIVE_SUPPORT_PILLARS.map((pillar, idx) => {
               const Icon = SUPPORT_ICONS[idx] ?? CheckCircle2;
               return (
@@ -183,7 +221,7 @@ function DrivesSelectionSection() {
                   key={pillar.title}
                   className="flex gap-4 rounded-lg border border-border bg-card p-5"
                 >
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-md bg-primary/10 text-primary">
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-md bg-tech text-primary">
                     <Icon className="h-5 w-5" aria-hidden="true" />
                   </span>
                   <div>
@@ -226,7 +264,7 @@ function CategoryProductList({ title, list }: { title: string; list: Product[] }
   }, [list, query, selectedBrand]);
 
   return (
-    <section className="container-site pb-16 pt-4">
+    <section className="container-site pb-12 pt-8 sm:pb-16 sm:pt-4">
       <div className="flex flex-col gap-4 border-b border-border pb-5 md:flex-row md:items-end md:justify-between">
         <div>
           <h2 className="text-2xl font-bold">Products in {title}</h2>
@@ -334,14 +372,33 @@ export default function ProductCategoryPage() {
   const children = getCategoryChildren(cat);
   const products = getCategoryProducts(cat);
   const isAcDrives = cat.slug === 'ac-drives';
+  const isVfdRange = [
+    'ac-drives',
+    'variable-frequency-drives',
+    'fuji-drives-inverters',
+    'omron-drives-inverters',
+  ].includes(cat.slug);
   const displayName = getCategoryDisplayName(cat);
+  const bannerImage = isAcDrives || cat.slug === 'variable-frequency-drives'
+    ? SITE_MEDIA.fujiInverterRange
+    : cat.slug === 'fuji-drives-inverters'
+    ? '/assets/site/frenic-ace-clear.jpg'
+    : cat.slug === 'omron-drives-inverters'
+    ? '/assets/site/omron-3g3rx2-clear.jpg'
+    : undefined;
 
   return (
     <>
       <PageBanner
         title={displayName}
+        eyebrow={isVfdRange ? 'Variable Frequency Drives · Fuji Electric & OMRON' : undefined}
         intro={cat.description || undefined}
-        image={isAcDrives ? SITE_MEDIA.fujiInverterRange : undefined}
+        image={bannerImage}
+        imageAlt={
+          isAcDrives || cat.slug === 'variable-frequency-drives'
+            ? 'Complete Fuji Electric low-voltage AC drives and inverter lineup'
+            : `${displayName} range`
+        }
         crumbs={[
           { label: 'Products', to: '/products' },
           ...trail.map((c) => ({

@@ -528,27 +528,32 @@ export const INDUSTRIES: IndustryItem[] = [
   {
     slug: 'hoist-crane',
     name: 'Hoist & Crane',
-    text: 'Drive control, limit switches and signalling for safe lifting operations.',
+    image: '/assets/site/drives-motion.jpg',
+    text: 'Vector AC drives, limit switches, brake control and signalling for safe lifting operations.',
   },
   {
     slug: 'textile',
     name: 'Textile',
+    image: '/assets/site/automation-control.jpg',
     text: 'Speed, tension and temperature control across spinning, weaving and processing machines.',
   },
   {
     slug: 'steel',
     name: 'Steel',
-    text: 'Rugged instrumentation, drives and controls for demanding plant environments.',
+    image: '/assets/site/industry-3.jpg',
+    text: 'Rugged instrumentation, high-power drives and controls for demanding plant environments.',
   },
   {
     slug: 'semiconductor',
     name: 'Semiconductor',
-    text: 'Precision motion, displacement measurement and clean signalling for sensitive processes.',
+    image: '/assets/site/plc-hmi-scada.jpg',
+    text: 'Precision servo motion, displacement measurement and clean signalling for sensitive processes.',
   },
   {
     slug: 'elevator',
     name: 'Elevator',
-    text: 'Drives, controllers and safety devices for vertical transportation systems.',
+    image: '/assets/site/elevator-lobby.jpg',
+    text: 'Integrated STEP controllers, APSON gearless traction machines, fixtures and Fuji Electric lift drives for vertical transportation.',
   },
 ];
 
@@ -628,7 +633,7 @@ export const EVENTS: EventArticle[] = [
       'DICS showcased PLC, SCADA and DCS integrations, Industrial IoT, custom control panels and turnkey projects at the Chennai Trade Centre.',
     cover: '/assets/site/automation-expo-chennai-4.jpg',
     intro: [
-      'Digital Instrument and Control Systems (DICS) proudly marked its presence at the prestigious Automation Expo South, held at the Chennai Trade Centre — an event that brought together innovators, solution providers, and industry leaders from across the automation and process control landscape.',
+      'Digital Instruments & Control Systems (DICS) proudly marked its presence at the prestigious Automation Expo South, held at the Chennai Trade Centre — an event that brought together innovators, solution providers, and industry leaders from across the automation and process control landscape.',
       'As a frontrunner in industrial automation and control system integration, DICS utilized this platform to showcase its latest innovations, engage with industry stakeholders, and demonstrate its commitment to driving intelligent automation across core industrial sectors.',
     ],
     stats: [
@@ -667,7 +672,7 @@ export const EVENTS: EventArticle[] = [
     closing: [
       'From discussions around energy optimization and digital twins, to exploring the future of AI-powered control systems, Automation Expo South was not just an exhibition — it was a platform for shaping the future of automation together.',
       'Participation in Automation Expo South was a key milestone that validated our mission to empower industries through intelligent, integrated, and future-ready automation solutions. We extend our sincere thanks to all visitors, collaborators, and the organizers of Automation Expo South for making this event a success.',
-      'Stay connected with Digital Instrument and Control Systems as we continue to transform industrial landscapes — one intelligent system at a time.',
+      'Stay connected with Digital Instruments & Control Systems as we continue to transform industrial landscapes — one intelligent system at a time.',
     ],
   },
 ];
@@ -1188,7 +1193,7 @@ export const JOBS: JobOpening[] = [
       {
         heading: 'Required skills & qualifications',
         items: [
-          'Minimum 5+ years of experience in logistics, supply chain management or transportation operations.',
+          'Minimum 5 years of experience in logistics, supply chain management or transportation operations.',
           'Strong knowledge of inbound and outbound logistics.',
           'Hands-on experience in dispatch planning and shipment tracking.',
           'Experience in transporter and vendor management.',

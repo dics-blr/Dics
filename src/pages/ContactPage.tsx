@@ -14,8 +14,8 @@ export default function ContactPage() {
         intro="Discuss your automation requirement, request product information or ask for service support."
       />
 
-      <section className="container-site grid gap-12 py-16 lg:grid-cols-[1.3fr_1fr]">
-        <div className="rounded-lg border border-border bg-card p-6 shadow-card md:p-8">
+      <section className="container-site grid gap-10 py-12 sm:py-16 lg:grid-cols-[1.3fr_1fr] lg:gap-12">
+        <div className="min-w-0 rounded-lg border border-border bg-card p-5 shadow-card sm:p-6 md:p-8">
           <h2 className="text-2xl font-bold">Send us an enquiry</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             Fields marked * are required.
@@ -25,15 +25,15 @@ export default function ContactPage() {
           </div>
         </div>
 
-        <div className="space-y-6">
-          <div className="rounded-lg bg-navy-gradient p-7 text-navy-foreground">
+        <div className="min-w-0 space-y-6">
+          <div className="rounded-lg bg-navy-gradient p-6 text-navy-foreground sm:p-7">
             <h2 className="text-xl font-semibold text-navy-foreground">
               Head office — Bangalore
             </h2>
             <ul className="mt-5 grid gap-4 text-sm text-navy-muted">
               <li className="flex gap-3">
                 <MapPin
-                  className="h-5 w-5 shrink-0 text-navy-foreground"
+                  className="mt-0.5 h-5 w-5 shrink-0 text-navy-foreground"
                   aria-hidden="true"
                 />
                 <a
@@ -47,7 +47,7 @@ export default function ContactPage() {
               </li>
               <li className="flex gap-3">
                 <Phone
-                  className="h-5 w-5 shrink-0 text-navy-foreground"
+                  className="mt-0.5 h-5 w-5 shrink-0 text-navy-foreground"
                   aria-hidden="true"
                 />
                 <span>
@@ -63,12 +63,12 @@ export default function ContactPage() {
               </li>
               <li className="flex gap-3">
                 <Mail
-                  className="h-5 w-5 shrink-0 text-navy-foreground"
+                  className="mt-0.5 h-5 w-5 shrink-0 text-navy-foreground"
                   aria-hidden="true"
                 />
                 <a
                   href={`mailto:${SITE.email}`}
-                  className="hover:text-navy-foreground"
+                  className="break-all hover:text-navy-foreground"
                 >
                   {SITE.email}
                 </a>
@@ -80,7 +80,7 @@ export default function ContactPage() {
             title="Map of DICS head office in Peenya, Bangalore"
             src="https://www.google.com/maps?q=Digital+Instruments+%26+Control+Systems+Peenya+Bengaluru&output=embed"
             loading="lazy"
-            className="h-64 w-full rounded-lg border border-border"
+            className="h-60 w-full rounded-lg border border-border sm:h-64"
           />
         </div>
       </section>
@@ -124,8 +124,8 @@ export default function ContactPage() {
                     href={office.phoneHref}
                     className="mt-3 flex items-center gap-2 text-sm text-navy hover:text-primary"
                   >
-                    <Phone className="h-4 w-4 text-primary" />
-                    {office.phone}
+                    <Phone className="h-4 w-4 shrink-0 text-primary" />
+                    <span>{office.phone}</span>
                   </a>
                 )}
                 {office.altPhone && (
@@ -133,16 +133,16 @@ export default function ContactPage() {
                     href={office.altPhoneHref}
                     className="mt-1 flex items-center gap-2 text-sm text-navy hover:text-primary"
                   >
-                    <Phone className="h-4 w-4 text-primary" />
-                    {office.altPhone}
+                    <Phone className="h-4 w-4 shrink-0 text-primary" />
+                    <span>{office.altPhone}</span>
                   </a>
                 )}
                 <a
                   href={`mailto:${office.email}`}
                   className="mt-1 flex items-center gap-2 text-sm text-navy hover:text-primary"
                 >
-                  <Mail className="h-4 w-4 text-primary" />
-                  {office.email}
+                  <Mail className="h-4 w-4 shrink-0 text-primary" />
+                  <span className="break-all">{office.email}</span>
                 </a>
               </article>
             ))}

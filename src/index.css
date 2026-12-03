@@ -130,7 +130,7 @@
 }
 .eyebrow::before {
   content: "";
-  background: var(--brand);
+  background: var(--brand-strong);
   width: 1.5rem;
   height: 2px;
 }

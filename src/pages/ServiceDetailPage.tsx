@@ -27,8 +27,8 @@ export default function ServiceDetailPage() {
         crumbs={[{ label: 'Services', to: '/services' }, { label: service.title }]}
       />
 
-      <section className="container-site grid gap-12 py-16 lg:grid-cols-[1.3fr_1fr]">
-        <div>
+      <section className="container-site grid gap-10 py-12 sm:py-16 lg:grid-cols-[1.3fr_1fr] lg:gap-12">
+        <div className="min-w-0">
           <div className="space-y-4 text-lg leading-relaxed text-muted-foreground">
             {service.body.map((p) => (
               <p key={p}>{p}</p>
@@ -64,7 +64,7 @@ export default function ServiceDetailPage() {
           )}
         </div>
 
-        <aside className="h-fit rounded-lg border border-border bg-card p-6 shadow-card lg:sticky lg:top-40">
+        <aside className="h-fit min-w-0 rounded-lg border border-border bg-card p-5 shadow-card sm:p-6 lg:sticky lg:top-40">
           <h2 className="text-xl font-semibold">Enquire about {service.title}</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             Tell us about your machine or process. See all{' '}

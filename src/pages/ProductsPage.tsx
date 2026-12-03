@@ -4,7 +4,7 @@ import { Search, SearchX } from 'lucide-react';
 import { PageBanner, ProductCard } from '../components/Blocks';
 import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/FormPrimitives';
-import { ALL_BRAND_NAMES, TOP_CATEGORIES, searchProducts } from '../lib/catalog';
+import { ALL_BRAND_NAMES, ALL_PRODUCTS, TOP_CATEGORIES, searchProducts } from '../lib/catalog';
 
 const PAGE_SIZE = 24;
 const SELECT_CLASS =
@@ -71,7 +71,7 @@ export default function ProductsPage() {
     <>
       <PageBanner
         title="Product catalogue"
-        eyebrow="858 products"
+        eyebrow={`${ALL_PRODUCTS.length} products`}
         crumbs={[{ label: 'Products' }]}
         intro="Search by model or series, or filter by category and manufacturer. Every product page has a Request a Quote option."
       />
@@ -182,7 +182,7 @@ export default function ProductsPage() {
               requirement — many parts are available on request even if they
               aren&apos;t listed.
             </p>
-            <div className="mt-6 flex justify-center gap-3">
+            <div className="mt-6 flex flex-wrap justify-center gap-3">
               <Button variant="outline" onClick={clearFilters}>
                 Clear filters
               </Button>
@@ -212,7 +212,7 @@ export default function ProductsPage() {
             >
               Previous
             </Button>
-            <span className="px-3 text-sm text-muted-foreground">
+            <span className="min-w-[6rem] px-3 text-center text-sm text-muted-foreground">
               Page {currentPage} of {totalPages}
             </span>
             <Button

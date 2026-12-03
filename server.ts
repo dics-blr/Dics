@@ -12,9 +12,28 @@ import { verifySmtpConnection } from './server/mailerCore.mjs';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+function getCliArg(name: string): string | undefined {
+  const args = process.argv.slice(2);
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i];
+    if (arg === `--${name}` && args[i + 1]) {
+      return args[i + 1];
+    }
+    if (arg.startsWith(`--${name}=`)) {
+      return arg.slice(name.length + 3);
+    }
+  }
+  return undefined;
+}
+
 async function startServer() {
   const app = express();
-  const port = Number(process.env.PORT) || 3000;
+  const cliPort = Number(getCliArg('port'));
+  const port =
+    Number.isFinite(cliPort) && cliPort > 0
+      ? cliPort
+      : Number(process.env.PORT) || 3000;
+  const host = getCliArg('host') || '0.0.0.0';
 
   app.set('trust proxy', 1);
   app.use(express.json({ limit: '1mb' }));
@@ -25,14 +44,6 @@ async function startServer() {
     }
     next(err);
   });
-
-  verifySmtpConnection()
-    .then((result) => {
-      console.log('[mailer] Startup email check:', result);
-    })
-    .catch(() => {
-      console.log('[mailer] Startup email check failed');
-    });
 
   app.get('/api/health', handleHealth);
   app.post('/api/enquiry', handleEnquiry);
@@ -47,12 +58,40 @@ async function startServer() {
   });
 
   if (process.env.NODE_ENV !== 'production') {
-    const { createServer: createViteServer } = await import('vite');
-    const vite = await createViteServer({
-      server: { middlewareMode: true },
-      appType: 'spa',
+    const disableHmr = process.env.DISABLE_HMR === 'true';
+    const viteReadyPromise = import('vite').then(({ createServer: createViteServer }) =>
+      createViteServer({
+        server: {
+          middlewareMode: true,
+          hmr: disableHmr ? false : undefined,
+          watch: disableHmr ? null : undefined,
+        },
+        appType: 'spa',
+      })
+    );
+
+    let viteMiddleware:
+      | ((req: Request, res: Response, next: NextFunction) => void)
+      | null = null;
+    viteReadyPromise
+      .then((vite) => {
+        viteMiddleware = vite.middlewares;
+      })
+      .catch((err) => {
+        console.error('[vite] Failed to start Vite middleware:', err);
+      });
+
+    app.use(async (req, res, next) => {
+      try {
+        if (!viteMiddleware) {
+          const vite = await viteReadyPromise;
+          viteMiddleware = vite.middlewares;
+        }
+        viteMiddleware(req, res, next);
+      } catch (err) {
+        next(err);
+      }
     });
-    app.use(vite.middlewares);
   } else {
     const distDir = path.resolve(__dirname, 'dist');
     app.use(express.static(distDir));
@@ -61,8 +100,18 @@ async function startServer() {
     });
   }
 
-  app.listen(port, '0.0.0.0', () => {
-    console.log(`Server listening on http://0.0.0.0:${port}`);
+  app.listen(port, host, () => {
+    console.log(`Server listening on http://${host}:${port}`);
+    const timer = setTimeout(() => {
+      verifySmtpConnection()
+        .then((result) => {
+          console.log('[mailer] Startup email check:', result);
+        })
+        .catch(() => {
+          console.log('[mailer] Startup email check failed');
+        });
+    }, 500);
+    timer.unref();
   });
 }
 

@@ -48,40 +48,46 @@ export function PageBanner({
   crumbs,
   eyebrow,
   image,
+  imageAlt,
 }: {
   title: string;
   intro?: React.ReactNode;
   crumbs: BreadcrumbItem[];
   eyebrow?: string;
   image?: string;
+  imageAlt?: string;
 }) {
   return (
     <section className="relative overflow-hidden bg-navy-gradient text-navy-foreground">
-      {image ? (
-        <>
-          <img
-            src={image}
-            alt=""
-            className="absolute inset-0 h-full w-full object-cover object-right"
-          />
-          <div className="absolute inset-0 bg-banner-fade" aria-hidden="true" />
-        </>
-      ) : (
-        <div className="bg-grid absolute inset-0 opacity-40" aria-hidden="true" />
-      )}
-      <div className="container-site relative py-12 lg:py-16">
-        <Breadcrumbs crumbs={crumbs} />
-        {eyebrow && (
-          <p className="mt-6 font-mono text-xs tracking-[0.02em] text-navy-foreground/85">
-            {eyebrow}
-          </p>
-        )}
-        <h1 className="mt-3 max-w-4xl text-3xl font-bold text-navy-foreground md:text-5xl">
-          {title}
-        </h1>
-        {intro && (
-          <div className="mt-4 max-w-3xl text-base leading-relaxed text-navy-muted md:text-lg">
-            {intro}
+      <div className="bg-grid absolute inset-0 opacity-40" aria-hidden="true" />
+      <div
+        className={`container-site relative py-8 sm:py-10 lg:py-14 ${
+          image ? 'grid items-center gap-6 sm:gap-8 lg:grid-cols-[1.05fr_1fr]' : ''
+        }`}
+      >
+        <div>
+          <Breadcrumbs crumbs={crumbs} />
+          {eyebrow && (
+            <p className="mt-5 font-mono text-xs tracking-[0.02em] text-navy-foreground sm:mt-6">
+              {eyebrow}
+            </p>
+          )}
+          <h1 className="mt-3 max-w-4xl text-2xl font-bold text-navy-foreground sm:text-3xl md:text-5xl">
+            {title}
+          </h1>
+          {intro && (
+            <div className="mt-4 max-w-3xl text-base leading-relaxed text-navy-muted md:text-lg">
+              {intro}
+            </div>
+          )}
+        </div>
+        {image && (
+          <div className="overflow-hidden rounded-xl border border-white/30 bg-[#e6eaf0] p-2.5 shadow-lift sm:p-3.5">
+            <img
+              src={image}
+              alt={imageAlt ?? title}
+              className="block h-auto max-h-60 w-full object-contain"
+            />
           </div>
         )}
       </div>
@@ -168,7 +174,7 @@ export function ProductCard({ p }: { p: Product }) {
   const cat = getCategory(p.categories[0] ?? '');
   const meta = DRIVE_SERIES_META[p.slug];
   return (
-    <article className="group flex flex-col overflow-hidden rounded-lg border border-border bg-card transition-shadow hover:shadow-lift">
+    <article className="group flex h-full flex-col overflow-hidden rounded-lg border border-border bg-card transition-shadow hover:shadow-lift">
       <Link to={`/product/${p.slug}`} className="block aspect-square bg-card p-5">
         <ProductImage
           src={p.images[0]}
@@ -193,7 +199,7 @@ export function ProductCard({ p }: { p: Product }) {
             {meta.ratings.map((r) => (
               <li key={r} className="flex gap-1.5">
                 <span
-                  className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-primary"
+                  className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary"
                   aria-hidden="true"
                 />
                 {r}
@@ -201,7 +207,7 @@ export function ProductCard({ p }: { p: Product }) {
             ))}
           </ul>
         )}
-        <div className="mt-auto flex items-center justify-between pt-4">
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-4">
           <Link
             to={`/product/${p.slug}`}
             className="text-xs font-semibold text-navy hover:text-primary"
@@ -235,7 +241,7 @@ export function CategoryCard({
     return (
       <Link
         to={path}
-        className="group grid overflow-hidden rounded-lg border border-border bg-card transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lift sm:grid-cols-[2fr_3fr]"
+        className="group grid h-full overflow-hidden rounded-lg border border-border bg-card transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lift sm:grid-cols-[2fr_3fr]"
       >
         <div className="aspect-[4/3] bg-card p-6 sm:aspect-auto sm:border-r sm:border-border">
           <ProductImage
@@ -269,7 +275,7 @@ export function CategoryCard({
   return (
     <Link
       to={path}
-      className="group flex flex-col overflow-hidden rounded-lg border border-border bg-card transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lift"
+      className="group flex h-full flex-col overflow-hidden rounded-lg border border-border bg-card transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lift"
     >
       <div className="aspect-[4/3] bg-card p-6">
         <ProductImage
@@ -326,7 +332,7 @@ export function ContactCta() {
     <section className="bg-navy-gradient text-navy-foreground">
       <div className="container-site flex flex-col items-start justify-between gap-8 py-14 md:flex-row md:items-center">
         <div className="max-w-2xl">
-          <p className="font-mono text-xs tracking-[0.02em] text-navy-foreground/85">
+          <p className="font-mono text-xs tracking-[0.02em] text-navy-foreground">
             Talk to an engineer
           </p>
           <h2 className="mt-3 text-2xl font-bold text-navy-foreground md:text-4xl">

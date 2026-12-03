@@ -79,9 +79,9 @@ function JobCard({
   onApply: () => void;
 }) {
   return (
-    <article className="mt-8 rounded-lg border border-border bg-card p-6 shadow-card md:p-9">
+    <article className="mt-8 rounded-lg border border-border bg-card p-5 shadow-card sm:p-6 md:p-9">
       <p className="eyebrow">{job.department}</p>
-      <h3 className="mt-4 max-w-3xl text-2xl font-bold leading-snug tracking-normal">
+      <h3 className="mt-4 max-w-3xl text-xl font-bold leading-snug tracking-normal sm:text-2xl">
         {job.title}
       </h3>
       <p className="mt-4 max-w-3xl text-muted-foreground">{job.description}</p>
@@ -565,7 +565,7 @@ function CareersForm({ position }: { position: string }) {
             onChange={handleFileChange}
             aria-invalid={Boolean(errors.resume)}
             aria-describedby={errors.resume ? 'resume-error' : undefined}
-            className="h-auto cursor-pointer py-2 file:mr-3 file:rounded-md file:border-0 file:bg-primary/10 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-primary hover:file:bg-primary/20"
+            className="h-auto w-full max-w-full cursor-pointer py-2 file:mr-3 file:rounded-md file:border-0 file:bg-primary/10 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-primary hover:file:bg-primary/20"
           />
         </div>
         {attachments.length > 0 && (
@@ -712,7 +712,7 @@ export default function CareersPage() {
           <p className="mt-8 font-mono text-xs text-brand">
             Careers · Digital Instruments &amp; Control Systems
           </p>
-          <h1 className="mt-4 max-w-xl text-4xl font-bold leading-tight tracking-normal text-navy-foreground md:text-5xl">
+          <h1 className="mt-4 max-w-xl text-3xl font-bold leading-tight tracking-normal text-navy-foreground sm:text-4xl md:text-5xl">
             Build Your Future with DICS
           </h1>
           <p className="mt-5 max-w-xl text-lg leading-relaxed text-navy-muted">
@@ -775,7 +775,7 @@ export default function CareersPage() {
               Engineering work includes application development, commissioning
               and technical troubleshooting.
             </p>
-            <ul className="mt-5 grid grid-cols-2 gap-3 text-sm font-semibold text-navy">
+            <ul className="mt-5 grid gap-3 text-sm font-semibold text-navy sm:grid-cols-2">
               {[
                 'PLC programming',
                 'HMI & SCADA',
@@ -793,7 +793,7 @@ export default function CareersPage() {
         </div>
       </section>
 
-      <section id="openings" className="container-site scroll-mt-52 py-14 md:py-16">
+      <section id="openings" className="container-site scroll-mt-28 py-12 sm:py-14 md:scroll-mt-44 md:py-16">
         <SectionHeader
           eyebrow="Current openings"
           title="Find your next role at DICS"
@@ -831,8 +831,8 @@ export default function CareersPage() {
                 text: 'Include your contact details, years of experience and relevant technical skills.',
               },
               {
-                title: 'Email your résumé',
-                text: 'Attach your résumé and send it to hr@dicsglobal.com.',
+                title: 'Attach your résumé',
+                text: 'Upload your résumé in the form below or email it directly to hr@dicsglobal.com.',
               },
             ].map((step, idx) => (
               <li key={step.title}>
@@ -851,7 +851,7 @@ export default function CareersPage() {
 
       <section
         id="application"
-        className="container-site scroll-mt-52 py-14 md:py-16"
+        className="container-site scroll-mt-28 py-12 sm:py-14 md:scroll-mt-44 md:py-16"
       >
         <div className="max-w-3xl">
           <SectionHeader

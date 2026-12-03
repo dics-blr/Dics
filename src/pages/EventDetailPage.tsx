@@ -175,7 +175,7 @@ export default function EventDetailPage() {
                 </ul>
               )}
             </div>
-            <div className="space-y-4 self-center rounded-lg border border-border bg-card p-8 leading-relaxed text-muted-foreground shadow-card">
+            <div className="space-y-4 self-center rounded-lg border border-border bg-card p-6 leading-relaxed text-muted-foreground shadow-card sm:p-8">
               {event.closing.map((para, idx) => (
                 <p key={idx}>{para}</p>
               ))}

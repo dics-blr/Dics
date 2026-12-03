@@ -138,11 +138,11 @@ export default function EventsPage() {
           className="absolute inset-0 -z-10 h-full w-full object-cover"
         />
         <div className="absolute inset-0 -z-10 bg-hero-overlay" />
-        <div className="container-site py-24 text-navy-foreground lg:py-32">
+        <div className="container-site py-16 text-navy-foreground sm:py-24 lg:py-32">
           <p className="font-mono text-xs tracking-[0.02em] text-navy-muted">
             Digital Instruments &amp; Control Systems
           </p>
-          <h1 className="mt-4 text-4xl font-bold text-navy-foreground md:text-6xl">
+          <h1 className="mt-4 text-3xl font-bold text-navy-foreground sm:text-4xl md:text-6xl">
             Our Journey
           </h1>
           <p className="mt-4 text-xl font-medium">
@@ -231,7 +231,7 @@ export default function EventsPage() {
           <h2 className="mt-3 text-2xl font-bold">
             Automation across applications
           </h2>
-          <ul className="mt-6 flex flex-wrap gap-3">
+          <ul className="mt-6 flex flex-wrap gap-2 sm:gap-3">
             {JOURNEY_INDUSTRY_TAGS.map((tag) => (
               <li
                 key={tag}
@@ -390,7 +390,7 @@ export default function EventsPage() {
                           />
                           <a
                             href={`mailto:${office.email}`}
-                            className="hover:text-primary"
+                            className="break-all hover:text-primary"
                           >
                             {office.email}
                           </a>

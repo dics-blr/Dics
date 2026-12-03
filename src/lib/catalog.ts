@@ -32,23 +32,28 @@ interface CategoryOverride {
 
 const CATEGORY_OVERRIDES: Record<string, CategoryOverride> = {
   'ac-drives': {
-    image: '/assets/site/fuji-frenic-mini-ac-drive.png',
+    image: '/assets/site/frenic-ace-clear.jpg',
     description:
-      'Fuji Electric and OMRON low-voltage drives for pumps, fans, conveyors, lifts and machines — selected, supplied and supported by DICS engineers.',
+      'Fuji Electric and OMRON low-voltage AC drives for pumps, fans, conveyors, lifts and industrial machines — selected, supplied and supported by DICS engineers.',
+  },
+  'variable-frequency-drives': {
+    image: '/assets/site/frenic-mega-g2-clear.jpg',
+    description:
+      'Low-voltage Variable Frequency Drives (VFDs) from Fuji Electric and OMRON for energy-saving motor speed, torque and process control.',
   },
   'fuji-drives-inverters': {
     parentSlug: 'ac-drives',
     name: 'Fuji Drives',
     description:
       'Fuji Electric high-performance AC drives for precise, energy-efficient speed control of AC motors, from compact micro drives to dedicated lift inverters.',
-    image: '/assets/site/fuji-frenic-mini.jpg',
+    image: '/assets/site/frenic-mini-clear.jpg',
   },
   'omron-drives-inverters': {
     parentSlug: 'ac-drives',
     name: 'Omron Drives',
     description:
-      'OMRON inverters provide energy-efficient operation of facilities and machines with fine speed control.',
-    image: '/assets/site/omron-rx2-inverter.jpg',
+      'OMRON inverters provide energy-efficient operation of facilities and machines with fine speed control and EtherCAT / Modbus connectivity.',
+    image: '/assets/site/omron-3g3rx2-clear.jpg',
   },
   'brushless-motors': { parentSlug: 'motion-controller' },
   'stepper-motors': { parentSlug: 'motion-controller' },
@@ -122,12 +127,12 @@ function formatCategoryName(name: string): string {
 
 const PRODUCT_IMAGE_OVERRIDES: Record<string, string> = {
   'fuji-frenic-solar-pump-controller-mini': '/assets/site/product-7027.jpg',
-  'fuji-frenic-lift-lm1s': '/assets/site/product-7025.jpg',
+  'fuji-frenic-lift-lm1s': '/assets/site/frenic-lift-clear.jpg',
   'fuji-frenic-ehvac-specialized-application-inverters-fanpump-inverter':
-    '/assets/site/product-7023.jpg',
-  'fuji-franic-mega': '/assets/site/product-7021.jpg',
-  'fuji-franic-ace': '/assets/site/product-7019.jpg',
-  'fuji-frenic-mini': '/assets/site/product-7017.jpg',
+    '/assets/site/frenic-ehvac-clear.jpg',
+  'fuji-franic-mega': '/assets/site/frenic-mega-clear.jpg',
+  'fuji-franic-ace': '/assets/site/frenic-ace-clear.jpg',
+  'fuji-frenic-mini': '/assets/site/frenic-mini-clear.jpg',
   'fuji-alpha5-smart': '/assets/site/product-7015.jpg',
   'fuji-alpha7': '/assets/site/product-7013.jpg',
   'omron-high-function-general-purpose-inverters-3g3rx-v1':
@@ -201,7 +206,7 @@ const EXTRA_FUJI_DRIVES = [
     slug: 'fuji-franic-mega',
     name: 'FRENIC-MEGA',
     summary: 'High-performance Fuji Electric inverter for demanding industrial applications.',
-    image: '/assets/site/product-7021.jpg',
+    image: '/assets/site/frenic-mega-clear.jpg',
     features: [
       'Closed-loop and sensorless vector control',
       'High overload capacity and fast response',

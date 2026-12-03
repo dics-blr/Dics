@@ -56,9 +56,9 @@ export default function ProductDetailPage() {
         </div>
       </div>
 
-      <section className="container-site grid gap-12 py-12 lg:grid-cols-2">
-        <div>
-          <div className="aspect-square rounded-lg border border-border bg-card p-8">
+      <section className="container-site grid gap-10 py-10 sm:py-12 lg:grid-cols-2 lg:gap-12">
+        <div className="min-w-0">
+          <div className="aspect-square rounded-lg border border-border bg-card p-5 sm:p-8">
             <ProductImage
               src={product.images[activeImage]}
               alt={fullName}
@@ -66,7 +66,7 @@ export default function ProductDetailPage() {
             />
           </div>
           {product.images.length > 1 && (
-            <div className="mt-3 flex gap-3">
+            <div className="mt-3 flex gap-3 overflow-x-auto pb-1">
               {product.images.map((imgUrl, idx) => (
                 <button
                   key={`${imgUrl}-${idx}`}
@@ -74,7 +74,7 @@ export default function ProductDetailPage() {
                   onClick={() => setActiveImage(idx)}
                   aria-label={`Show image ${idx + 1}`}
                   aria-pressed={activeImage === idx}
-                  className="h-20 w-20 rounded-md border border-border bg-card p-1.5 aria-pressed:border-primary"
+                  className="h-20 w-20 shrink-0 rounded-md border border-border bg-card p-1.5 aria-pressed:border-primary"
                 >
                   <img
                     src={imgUrl}
@@ -89,13 +89,15 @@ export default function ProductDetailPage() {
           )}
         </div>
 
-        <div>
+        <div className="min-w-0">
           <BrandName name={product.brand} size="md" />
-          <h1 className="mt-2 text-3xl font-bold md:text-4xl">{product.name}</h1>
+          <h1 className="mt-2 break-words text-2xl font-bold sm:text-3xl md:text-4xl">
+            {product.name}
+          </h1>
 
-          <dl className="mt-6 grid grid-cols-[9rem_1fr] gap-y-3 border-y border-border py-5 text-sm">
+          <dl className="mt-6 grid grid-cols-1 gap-x-4 gap-y-1 border-y border-border py-5 text-sm sm:grid-cols-[9rem_1fr] sm:gap-y-3">
             <dt className="text-muted-foreground">Manufacturer</dt>
-            <dd className="font-medium text-navy">
+            <dd className="mb-2 font-medium text-navy sm:mb-0">
               {brand ? (
                 <Link to={`/our-brands/${brand.slug}`} className="hover:text-primary">
                   {product.brand}
@@ -106,19 +108,19 @@ export default function ProductDetailPage() {
             </dd>
 
             <dt className="text-muted-foreground">Model / series</dt>
-            <dd className="font-medium text-navy">{product.name}</dd>
+            <dd className="mb-2 break-words font-medium text-navy sm:mb-0">{product.name}</dd>
 
             {driveMeta && (
               <>
                 <dt className="text-muted-foreground">Type</dt>
-                <dd className="font-medium text-navy">{driveMeta.type}</dd>
+                <dd className="mb-2 font-medium text-navy sm:mb-0">{driveMeta.type}</dd>
               </>
             )}
 
             {driveMeta?.ratings && (
               <>
                 <dt className="text-muted-foreground">Ratings</dt>
-                <dd className="font-medium text-navy">
+                <dd className="mb-2 font-medium text-navy sm:mb-0">
                   {driveMeta.ratings.map((r) => (
                     <span key={r} className="block">
                       {r}
@@ -155,7 +157,7 @@ export default function ProductDetailPage() {
             </p>
           )}
 
-          <div className="mt-8 rounded-lg border border-border bg-tech p-6">
+          <div className="mt-8 rounded-lg border border-border bg-tech p-4 sm:p-6">
             <h2 className="text-lg font-semibold">Request a quote</h2>
             <p className="mt-1 text-sm text-muted-foreground">
               Prices and availability are confirmed per enquiry. Or call{' '}

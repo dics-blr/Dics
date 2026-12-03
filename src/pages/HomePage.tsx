@@ -25,11 +25,15 @@ import {
   SITE,
   SITE_MEDIA,
 } from '../data/site';
-import { getCategory, getCategoryProducts } from '../lib/catalog';
+import { ALL_PRODUCTS, getCategory, getCategoryProducts } from '../lib/catalog';
 
 const HERO_STATS = [
   { value: null as number | null, label: 'Established in Bangalore', suffix: '1996' },
-  { value: 858, label: 'Products in our online catalogue', suffix: '+' },
+  {
+    value: ALL_PRODUCTS.length,
+    label: 'Products in our online catalogue',
+    suffix: '+',
+  },
   { value: 8, label: 'Global automation brand associations', suffix: '' },
   { value: 11, label: 'Office locations listed across India', suffix: '' },
 ];
@@ -114,13 +118,13 @@ function HeroSlideshow() {
         aria-hidden="true"
       />
 
-      <div className="container-site relative py-20 md:py-28 lg:py-32">
+      <div className="container-site relative py-16 md:py-28 lg:py-32">
         <div className="max-w-2xl">
           <p className="animate-rise font-mono text-xs tracking-[0.02em] text-brand">
             Digital Instruments &amp; Control Systems · Since {SITE.founded}
           </p>
           <h1
-            className="animate-rise mt-5 text-4xl font-extrabold leading-[1.08] text-navy-foreground md:text-5xl lg:text-6xl"
+            className="animate-rise mt-4 text-3xl font-extrabold leading-[1.08] text-navy-foreground sm:mt-5 sm:text-4xl md:text-5xl lg:text-6xl"
             style={{ animationDelay: '120ms' }}
           >
             Intelligent Automation.
@@ -128,7 +132,7 @@ function HeroSlideshow() {
             <span className="text-brand">Reliable Industrial Performance.</span>
           </h1>
           <p
-            className="animate-rise mt-6 max-w-xl text-base leading-relaxed text-navy-foreground/90 md:text-lg"
+            className="animate-rise mt-5 max-w-xl text-base leading-relaxed text-navy-foreground/90 sm:mt-6 md:text-lg"
             style={{ animationDelay: '240ms' }}
           >
             Discover industrial automation products, control technologies and engineering
@@ -136,7 +140,7 @@ function HeroSlideshow() {
             visibility and build dependable production systems.
           </p>
           <div
-            className="animate-rise mt-9 flex flex-wrap gap-3"
+            className="animate-rise mt-8 flex flex-wrap gap-3 sm:mt-9"
             style={{ animationDelay: '360ms' }}
           >
             <Button asChild variant="hero" size="xl">
@@ -150,7 +154,7 @@ function HeroSlideshow() {
           </div>
         </div>
 
-        <div className="mt-12 flex items-center gap-4">
+        <div className="mt-10 flex flex-wrap items-center gap-3 sm:mt-12 sm:gap-4">
           <div className="flex gap-1.5" role="group" aria-label="Choose background photograph">
             {HERO_SLIDES.map((slide, i) => (
               <button
@@ -180,9 +184,9 @@ function HeroSlideshow() {
       </div>
 
       <div className="border-t border-navy-foreground/15 bg-foreground/55 backdrop-blur">
-        <div className="container-site grid grid-cols-2 gap-px text-navy-foreground md:grid-cols-4">
+        <div className="container-site grid grid-cols-2 gap-x-6 gap-y-2 text-navy-foreground md:grid-cols-4 md:gap-4">
           {HERO_STATS.map((stat) => (
-            <div key={stat.label} className="py-5 pr-4 md:py-6">
+            <div key={stat.label} className="py-4 md:py-6">
               <p className="font-display text-2xl font-bold text-brand md:text-3xl">
                 {stat.value === null ? (
                   stat.suffix
@@ -209,7 +213,7 @@ export default function HomePage() {
     <>
       <HeroSlideshow />
 
-      <section className="py-20 lg:py-28">
+      <section className="py-16 lg:py-28">
         <div className="container-site grid items-center gap-12 lg:grid-cols-2">
           <Reveal className="relative">
             <img
@@ -220,8 +224,8 @@ export default function HomePage() {
               loading="lazy"
               className="aspect-[4/3] w-full rounded-lg object-cover shadow-lift"
             />
-            <div className="animate-float shadow-lift absolute -bottom-6 -right-4 hidden rounded-lg bg-navy p-6 text-navy-foreground md:block">
-              <p className="font-display text-4xl font-bold text-navy-foreground">30</p>
+            <div className="animate-float shadow-lift absolute -bottom-6 right-2 hidden rounded-lg border-l-4 border-brand bg-navy p-6 text-navy-foreground md:block lg:-right-4">
+              <p className="font-display text-4xl font-bold text-brand">30</p>
               <p className="text-sm text-navy-muted">years in industrial automation</p>
             </div>
           </Reveal>
@@ -275,7 +279,7 @@ export default function HomePage() {
               const cat = getCategory(slug);
               if (!cat) return null;
               return (
-                <Reveal key={slug} delay={(idx % 4) * 90}>
+                <Reveal key={slug} delay={(idx % 4) * 90} className="h-full">
                   <CategoryCard
                     c={cat}
                     image={cat.image ?? getCategoryProducts(cat)[0]?.images[0]}
@@ -287,7 +291,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="py-20 lg:py-28">
+      <section className="py-16 lg:py-28">
         <div className="container-site">
           <Reveal>
             <SectionHeader
@@ -301,10 +305,10 @@ export default function HomePage() {
             {CAPABILITIES.map((cap, idx) => {
               const Icon = cap.icon;
               return (
-                <Reveal key={cap.title} delay={(idx % 3) * 90}>
+                <Reveal key={cap.title} delay={(idx % 3) * 90} className="h-full">
                   <Link
                     to={`/services/${cap.to}`}
-                    className="group block h-full bg-card p-8 transition-colors hover:bg-tech"
+                    className="group flex h-full flex-col bg-card p-6 transition-colors hover:bg-tech sm:p-8"
                   >
                     <Icon
                       className="h-8 w-8 text-primary transition-transform duration-300 group-hover:-translate-y-1"
@@ -314,7 +318,7 @@ export default function HomePage() {
                     <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
                       {cap.text}
                     </p>
-                    <span className="mt-5 inline-flex items-center gap-1 text-sm font-semibold text-primary">
+                    <span className="mt-auto inline-flex items-center gap-1 pt-5 text-sm font-semibold text-primary">
                       Learn more{' '}
                       <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                     </span>

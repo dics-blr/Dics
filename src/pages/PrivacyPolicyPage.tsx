@@ -6,10 +6,11 @@ export default function PrivacyPolicyPage() {
     <>
       <PageBanner title="Privacy policy" crumbs={[{ label: 'Privacy Policy' }]} />
 
-      <section className="container-site max-w-3xl space-y-6 py-16 leading-relaxed text-muted-foreground">
-        <p className="rounded-md border border-signal/50 bg-tech p-4 text-sm">
-          Draft for review — please have this policy checked by DICS management or a
-          legal advisor before publishing.
+      <section className="container-site max-w-3xl space-y-6 py-12 sm:py-16 leading-relaxed text-muted-foreground">
+        <p className="text-base text-foreground">
+          Digital Instruments &amp; Control Systems (DICS) respects your privacy
+          and handles all enquiry, quotation and career application information
+          responsibly.
         </p>
 
         <h2 className="text-xl font-semibold">Information we collect</h2>

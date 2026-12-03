@@ -120,16 +120,19 @@ const APSON_SERIES = [
   {
     name: 'Eco Strong series',
     image: SITE_MEDIA.elevatorApsonEco,
+    darkBg: true,
     text: 'Robust gearless traction machine for everyday passenger lifts.',
   },
   {
     name: 'Zero-figure series',
     image: SITE_MEDIA.elevatorApsonZero,
+    darkBg: false,
     text: 'Flat, space-saving gearless machine for compact installations.',
   },
   {
     name: 'Inner rotor series',
     image: SITE_MEDIA.elevatorApsonInner,
+    darkBg: false,
     text: 'Inner-rotor gearless design with a finned, cooled housing.',
   },
 ];
@@ -263,7 +266,9 @@ export default function ElevatorsPage() {
           <Breadcrumbs
             crumbs={[{ label: 'Products', to: '/products' }, { label: 'Elevators' }]}
           />
-          <p className="mt-8 text-sm font-semibold text-navy-muted">Elevators</p>
+          <p className="mt-8 font-mono text-xs tracking-[0.02em] text-navy-muted">
+            Elevators &amp; Vertical Transportation
+          </p>
           <h1 className="mt-2 max-w-2xl text-3xl font-bold text-navy-foreground md:text-5xl">
             Integration solutions for elevators
           </h1>
@@ -287,7 +292,7 @@ export default function ElevatorsPage() {
             {HERO_STATS.map((s) => (
               <div
                 key={s.label}
-                className="rounded-lg border border-navy-foreground/25 bg-navy/40 p-3 backdrop-blur-sm"
+                className="rounded-lg border border-white/25 bg-navy/55 p-3 backdrop-blur-sm"
               >
                 <dt className="sr-only">{s.label}</dt>
                 <dd className="text-base font-bold text-navy-foreground md:text-lg">
@@ -310,7 +315,7 @@ export default function ElevatorsPage() {
         </div>
       </nav>
 
-      <section id="overview" className="container-site scroll-mt-48 py-14 lg:py-20">
+      <section id="overview" className="container-site scroll-mt-28 py-12 sm:py-14 lg:scroll-mt-44 lg:py-20">
         <div className="grid items-center gap-10 lg:grid-cols-2">
           <div>
             <SectionHeader
@@ -325,9 +330,9 @@ export default function ElevatorsPage() {
                   <li key={card.title}>
                     <a
                       href={`#${card.id}`}
-                      className="group flex h-full gap-4 rounded-xl border border-border bg-card p-5 shadow-card transition hover:border-primary"
+                      className="group flex h-full gap-4 rounded-xl border border-border bg-card p-5 shadow-card transition hover:border-primary/40"
                     >
-                      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-tech text-primary">
+                      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-tech text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
                         <Icon className="h-5 w-5" aria-hidden="true" />
                       </span>
                       <span>
@@ -353,7 +358,7 @@ export default function ElevatorsPage() {
         </div>
       </section>
 
-      <section id="controllers" className="scroll-mt-48 bg-tech py-14 lg:py-20">
+      <section id="controllers" className="scroll-mt-28 bg-tech py-12 sm:py-14 lg:scroll-mt-44 lg:py-20">
         <div className="container-site">
           <SectionHeader
             eyebrow="DICS STEP"
@@ -367,17 +372,19 @@ export default function ElevatorsPage() {
                 key={fmt.name}
                 className="flex flex-col overflow-hidden rounded-xl border border-border bg-card shadow-card"
               >
-                <div className="bg-background p-4">
+                <div className="border-b border-border bg-white p-4">
                   <img
                     src={fmt.image}
                     alt={`DICS STEP ${fmt.name.toLowerCase()}`}
                     loading="lazy"
-                    className="aspect-[4/3] w-full rounded-md object-cover"
+                    className="aspect-[4/3] w-full rounded-md object-contain"
                   />
                 </div>
                 <div className="flex flex-1 flex-col p-5">
                   <h3 className="text-base font-semibold">{fmt.name}</h3>
-                  <p className="mt-1 font-mono text-xs text-primary">{fmt.size}</p>
+                  <p className="mt-1 font-mono text-xs font-medium text-primary">
+                    {fmt.size}
+                  </p>
                   <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
                     {fmt.text}
                   </p>
@@ -429,7 +436,7 @@ export default function ElevatorsPage() {
         </div>
       </section>
 
-      <section id="machines" className="container-site scroll-mt-48 py-14 lg:py-20">
+      <section id="machines" className="container-site scroll-mt-28 py-12 sm:py-14 lg:scroll-mt-44 lg:py-20">
         <SectionHeader
           eyebrow="APSON"
           title="Gearless traction machines"
@@ -442,12 +449,18 @@ export default function ElevatorsPage() {
               key={series.name}
               className="overflow-hidden rounded-xl border border-border bg-card shadow-card"
             >
-              <img
-                src={series.image}
-                alt={`APSON ${series.name} gearless traction machine`}
-                loading="lazy"
-                className="aspect-[16/11] w-full object-cover"
-              />
+              <div
+                className={`border-b border-border p-3 ${
+                  series.darkBg ? 'bg-[#17191d]' : 'bg-[#d9dde2]'
+                }`}
+              >
+                <img
+                  src={series.image}
+                  alt={`APSON ${series.name} gearless traction machine`}
+                  loading="lazy"
+                  className="aspect-[16/10] w-full object-contain"
+                />
+              </div>
               <div className="p-5">
                 <h3 className="text-base font-semibold">{series.name}</h3>
                 <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
@@ -458,7 +471,7 @@ export default function ElevatorsPage() {
           ))}
         </ul>
 
-        <div className="mt-8 rounded-xl border border-border bg-tech p-6 lg:p-8">
+        <div className="mt-8 rounded-xl border border-border border-l-4 border-l-primary bg-tech p-6 lg:p-8">
           <h3 className="text-base font-semibold text-navy">Why gearless?</h3>
           <ul className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {WHY_GEARLESS.map((item) => {
@@ -482,28 +495,32 @@ export default function ElevatorsPage() {
         </div>
       </section>
 
-      <section id="fixtures" className="scroll-mt-48 bg-tech py-14 lg:py-20">
+      <section id="fixtures" className="scroll-mt-28 bg-tech py-12 sm:py-14 lg:scroll-mt-44 lg:py-20">
         <div className="container-site grid items-center gap-10 lg:grid-cols-2">
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid gap-4 sm:grid-cols-2">
             <figure className="overflow-hidden rounded-xl border border-border bg-card shadow-card">
-              <img
-                src={SITE_MEDIA.elevatorFixtures}
-                alt="STEP hall indicators LSA127, LSE527 and LSA128"
-                loading="lazy"
-                className="aspect-[4/5] w-full object-cover"
-              />
-              <figcaption className="px-4 py-3 text-xs font-semibold text-navy">
+              <div className="bg-white p-3">
+                <img
+                  src={SITE_MEDIA.elevatorFixtures}
+                  alt="STEP hall indicators LSA127, LSE527 and LSA128"
+                  loading="lazy"
+                  className="aspect-[4/3] w-full object-contain"
+                />
+              </div>
+              <figcaption className="border-t border-border px-4 py-3 text-xs font-semibold text-navy">
                 Hall indicators
               </figcaption>
             </figure>
-            <figure className="mt-8 overflow-hidden rounded-xl border border-border bg-card shadow-card">
-              <img
-                src={SITE_MEDIA.elevatorCop}
-                alt="STEP car operating panels E112, LSE101 and CEE101"
-                loading="lazy"
-                className="aspect-[4/5] w-full object-cover"
-              />
-              <figcaption className="px-4 py-3 text-xs font-semibold text-navy">
+            <figure className="overflow-hidden rounded-xl border border-border bg-card shadow-card sm:mt-8">
+              <div className="bg-white p-3">
+                <img
+                  src={SITE_MEDIA.elevatorCop}
+                  alt="STEP car operating panels E112, LSE101 and CEE101"
+                  loading="lazy"
+                  className="aspect-[4/3] w-full object-contain"
+                />
+              </div>
+              <figcaption className="border-t border-border px-4 py-3 text-xs font-semibold text-navy">
                 Car operating panels
               </figcaption>
             </figure>
@@ -533,7 +550,7 @@ export default function ElevatorsPage() {
       </section>
 
       {liftDrives.length > 0 && (
-        <section id="drives" className="container-site scroll-mt-48 py-14 lg:py-20">
+        <section id="drives" className="container-site scroll-mt-28 py-12 sm:py-14 lg:scroll-mt-44 lg:py-20">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <SectionHeader
               eyebrow="Fuji Electric"
@@ -558,7 +575,7 @@ export default function ElevatorsPage() {
       <section className="border-y border-border bg-card py-12">
         <div className="container-site">
           <p className="eyebrow">Where it's used</p>
-          <ul className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+          <ul className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 md:grid-cols-3 lg:grid-cols-5">
             {APPLICATIONS.map((app) => {
               const Icon = app.icon;
               return (
@@ -578,13 +595,13 @@ export default function ElevatorsPage() {
         </div>
       </section>
 
-      <section id="support" className="container-site scroll-mt-48 py-14 lg:py-20">
+      <section id="support" className="container-site scroll-mt-28 py-12 sm:py-14 lg:scroll-mt-44 lg:py-20">
         <div className="grid items-start gap-10 lg:grid-cols-[1fr_1.1fr]">
           <img
             src={SITE_MEDIA.elevatorEngineer}
             alt="DICS service engineer checking an elevator controller"
             loading="lazy"
-            className="aspect-[4/3] w-full rounded-2xl object-cover shadow-lift lg:sticky lg:top-48"
+            className="aspect-[4/3] w-full rounded-2xl object-cover shadow-lift lg:sticky lg:top-44"
           />
           <div>
             <SectionHeader
@@ -620,7 +637,7 @@ export default function ElevatorsPage() {
         </div>
       </section>
 
-      <section id="faq" className="scroll-mt-48 bg-tech py-14 lg:py-20">
+      <section id="faq" className="scroll-mt-28 bg-tech py-12 sm:py-14 lg:scroll-mt-44 lg:py-20">
         <div className="container-site grid gap-10 lg:grid-cols-[1fr_1.6fr]">
           <SectionHeader
             eyebrow="FAQ"
@@ -665,7 +682,7 @@ export default function ElevatorsPage() {
       <section className="bg-navy-gradient text-navy-foreground">
         <div className="container-site flex flex-col items-start justify-between gap-8 py-14 md:flex-row md:items-center">
           <div className="max-w-2xl">
-            <p className="font-mono text-xs text-navy-foreground/85">
+            <p className="font-mono text-xs text-navy-foreground">
               Talk to a lift engineer
             </p>
             <h2 className="mt-3 text-2xl font-bold text-navy-foreground md:text-4xl">

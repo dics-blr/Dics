@@ -86,7 +86,9 @@ export default function AboutPage() {
                 key={m.t}
                 className="border-t-2 border-primary bg-card p-6 shadow-card"
               >
-                <p className="font-mono text-sm text-primary">{m.y}</p>
+                <p className="font-mono text-sm font-semibold text-primary">
+                  {m.y}
+                </p>
                 <h3 className="mt-2 text-lg font-semibold">{m.t}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                   {m.d}
@@ -99,15 +101,18 @@ export default function AboutPage() {
 
       <section className="container-site grid gap-6 py-16 md:grid-cols-3">
         {PILLARS.map((p) => (
-          <div key={p.t} className="rounded-lg border border-border bg-card p-7">
+          <div
+            key={p.t}
+            className="rounded-lg border border-border bg-card p-7"
+          >
             <h2 className="text-xl font-semibold">{p.t}</h2>
             <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{p.d}</p>
           </div>
         ))}
       </section>
 
-      <section className="container-site pb-16">
-        <div className="grid gap-8 rounded-lg bg-navy-gradient p-8 text-navy-foreground md:grid-cols-2 md:p-12">
+      <section className="container-site pb-12 sm:pb-16">
+        <div className="grid gap-8 rounded-lg bg-navy-gradient p-6 text-navy-foreground sm:p-8 md:grid-cols-2 md:p-12">
           <div>
             <h2 className="text-2xl font-bold text-navy-foreground">
               Brands we work with

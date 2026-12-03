@@ -20,8 +20,8 @@ export default function RequestQuotePage() {
         intro="Share the products, part numbers or engineering support you need and our team will respond with pricing and availability."
       />
 
-      <section className="container-site grid gap-12 py-16 lg:grid-cols-[1.4fr_1fr]">
-        <div className="rounded-lg border border-border bg-card p-6 shadow-card md:p-8">
+      <section className="container-site grid gap-10 py-12 sm:py-16 lg:grid-cols-[1.4fr_1fr] lg:gap-12">
+        <div className="min-w-0 rounded-lg border border-border bg-card p-5 shadow-card sm:p-6 md:p-8">
           <EnquiryForm
             kind={product ? 'product' : 'quote'}
             productSlug={product?.slug}
@@ -29,19 +29,19 @@ export default function RequestQuotePage() {
           />
         </div>
 
-        <aside className="space-y-5">
+        <aside className="min-w-0 space-y-5">
           {product && (
-            <div className="flex gap-4 rounded-lg border border-border bg-card p-4">
+            <div className="flex items-center gap-4 rounded-lg border border-border bg-card p-4">
               <ProductImage
                 src={product.images[0]}
                 alt={fullName}
                 className="h-20 w-20 shrink-0"
               />
-              <div>
+              <div className="min-w-0">
                 <p className="font-mono text-xs text-primary">{product.brand}</p>
                 <Link
                   to={`/product/${product.slug}`}
-                  className="font-semibold text-navy hover:text-primary"
+                  className="block break-words font-semibold text-navy hover:text-primary"
                 >
                   {product.name}
                 </Link>
@@ -56,7 +56,7 @@ export default function RequestQuotePage() {
               {SITE.phones.map((p, idx) => (
                 <React.Fragment key={p.href}>
                   {idx > 0 && ', '}
-                  <a href={p.href} className="font-medium text-primary">
+                  <a href={p.href} className="inline-block font-medium text-primary">
                     {p.label}
                   </a>
                 </React.Fragment>
@@ -64,7 +64,7 @@ export default function RequestQuotePage() {
             </p>
             <p className="mt-1">
               Email:{' '}
-              <a href={`mailto:${SITE.email}`} className="font-medium text-primary">
+              <a href={`mailto:${SITE.email}`} className="break-all font-medium text-primary">
                 {SITE.email}
               </a>
             </p>
